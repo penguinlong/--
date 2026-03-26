@@ -39,7 +39,8 @@ class BaziCalculator:
         "壁上土": "土", "金箔金": "金", "覆灯火": "火",
         "天河水": "水", "大驿土": "土", "钗钏金": "金",
         "桑柘木": "木", "大溪水": "水", "砂石土": "土",
-        "天上火": "火", "石榴木": "木", "大海水": "水"
+        "天上火": "火", "石榴木": "木", "大海水": "水",
+        "泉中水": "水"
     }
     
     NAYIN_CHANGSHENG = {
@@ -67,6 +68,18 @@ class BaziCalculator:
         "戊": "城头土", "己": "城头土",
         "庚": "剑锋金", "辛": "剑锋金",
         "壬": "涧下水", "癸": "涧下水"
+    }
+    
+    ZHI_LIST = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
+    
+    GAN_LIST = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"]
+    
+    HOUR_ZHI_NUM = {"子": 1, "丑": 2, "寅": 3, "卯": 4, "辰": 5, "巳": 6, 
+                   "午": 7, "未": 8, "申": 9, "酉": 10, "戌": 11, "亥": 12}
+    
+    WUHUTUN = {
+        "甲": "丙", "乙": "戊", "丙": "庚", "丁": "壬", "戊": "甲",
+        "己": "丙", "庚": "戊", "辛": "庚", "壬": "壬", "癸": "甲"
     }
     
     def __init__(self):
@@ -177,6 +190,7 @@ class BaziCalculator:
         month_ganzhi = str(lunar.getMonthInGanZhi())
         day_ganzhi = str(lunar.getDayInGanZhi())
         hour_ganzhi = str(lunar.getTimeInGanZhi())
+        year_nayin = str(lunar.getYearNaYin())
         
         hour_zhi = hour_ganzhi[1]
         hour_zhi_cn = {"子": "子时", "丑": "丑时", "寅": "寅时", "卯": "卯时", 
@@ -223,10 +237,13 @@ class BaziCalculator:
                 "hour": self._get_changsheng_info(hour_ganzhi, hour_ganzhi[1])
             },
             "nian_gan_changsheng": {
-                "month_zhi": self._get_changsheng_by_gan(year_ganzhi[0], month_ganzhi[1]),
-                "day_zhi": self._get_changsheng_by_gan(year_ganzhi[0], day_ganzhi[1]),
-                "hour_zhi": self._get_changsheng_by_gan(year_ganzhi[0], hour_ganzhi[1])
+                "month_zhi": self._get_changsheng_by_nayin(year_nayin, month_ganzhi[1]),
+                "day_zhi": self._get_changsheng_by_nayin(year_nayin, day_ganzhi[1]),
+                "hour_zhi": self._get_changsheng_by_nayin(year_nayin, hour_ganzhi[1])
             },
+            "taiyuan": self._calculate_taiyuan(month_ganzhi[0], month_ganzhi[1], year_nayin),
+            "minggong": self._calculate_minggong(year_ganzhi[0], month_ganzhi[1], hour_ganzhi[1], year_nayin),
+            "shengong": self._calculate_shengong(year_ganzhi[0], month_ganzhi[1], hour_ganzhi[1], year_nayin),
             "original_solar": {
                 "year": solar.getYear(),
                 "month": solar.getMonth(),
@@ -288,7 +305,7 @@ class BaziCalculator:
         return year, month, day, hour, minute
     
     def _get_nayin(self, ganzhi: str) -> str:
-        """获取纳音（备用方法）"""
+        """获取纳音"""
         nayin_map = {
             "海中金": "甲子乙丑", "炉中火": "丙寅丁卯", "大林木": "戊辰己巳",
             "路旁土": "庚午辛未", "剑锋金": "壬申癸酉", "山头火": "甲戌乙亥",
@@ -301,9 +318,10 @@ class BaziCalculator:
             "桑柘木": "壬子癸丑", "大溪水": "甲寅乙卯", "砂石土": "丙辰丁巳",
             "天上火": "戊午己未", "石榴木": "庚申辛酉", "大海水": "壬戌癸亥"
         }
-        for nayin, gz_list in nayin_map.items():
-            if ganzhi in gz_list:
-                return nayin
+        for nayin, gz_str in nayin_map.items():
+            for i in range(0, len(gz_str), 2):
+                if gz_str[i:i+2] == ganzhi:
+                    return nayin
         return "未知"
     
     def _get_changsheng_info(self, ganzhi: str, zhi: str) -> dict:
@@ -332,6 +350,28 @@ class BaziCalculator:
     def _get_changsheng_by_gan(self, gan: str, zhi: str) -> dict:
         """根据天干纳音计算地支的十二长生（用于年干坐三支）"""
         nayin = self.GAN_NAYIN.get(gan, "")
+        wuxing = self.NAYIN_WUXING.get(nayin, "")
+        changsheng_start = self.NAYIN_CHANGSHENG.get(wuxing, "")
+        
+        if not changsheng_start or not zhi:
+            return {"nayin": nayin, "wuxing": wuxing, "position": "未知", "ji_xiong": "未知"}
+        
+        start_index = self.ZHI_INDEX.get(changsheng_start, 0)
+        zhi_index = self.ZHI_INDEX.get(zhi, 0)
+        
+        position_index = (zhi_index - start_index) % 12
+        position = self.CHANGSHENG_12[position_index]
+        ji_xiong = self.JI_XIONG.get(position, "未知")
+        
+        return {
+            "nayin": nayin,
+            "wuxing": wuxing,
+            "position": position,
+            "ji_xiong": ji_xiong
+        }
+    
+    def _get_changsheng_by_nayin(self, nayin: str, zhi: str) -> dict:
+        """根据纳音计算地支的十二长生（用于年纳音坐三支）"""
         wuxing = self.NAYIN_WUXING.get(nayin, "")
         changsheng_start = self.NAYIN_CHANGSHENG.get(wuxing, "")
         
@@ -404,6 +444,108 @@ class BaziCalculator:
             ("癸", "癸"): "比肩"
         }
         return ten_god_map.get((day_gan, other_gan), "未知")
+    
+    def _calculate_taiyuan(self, month_gan: str, month_zhi: str, year_nayin: str) -> Dict[str, Any]:
+        """
+        计算胎元
+        口诀：月干进一，月支进三
+        """
+        gan_index = self.GAN_LIST.index(month_gan) if month_gan in self.GAN_LIST else 0
+        new_gan = self.GAN_LIST[(gan_index + 1) % 10]
+        
+        zhi_index = self.ZHI_LIST.index(month_zhi) if month_zhi in self.ZHI_LIST else 0
+        new_zhi = self.ZHI_LIST[(zhi_index + 3) % 12]
+        
+        ganzhi = new_gan + new_zhi
+        nayin = self._get_nayin(ganzhi)
+        wuxing = self.NAYIN_WUXING.get(nayin, "")
+        changsheng = self._get_changsheng_by_nayin(nayin, new_zhi)
+        nian_nayin_changsheng = self._get_changsheng_by_nayin(year_nayin, new_zhi)
+        
+        return {
+            "gan": new_gan,
+            "zhi": new_zhi,
+            "ganzhi": ganzhi,
+            "nayin": nayin,
+            "wuxing": wuxing,
+            "changsheng": changsheng,
+            "nian_nayin_changsheng": nian_nayin_changsheng
+        }
+    
+    def _calculate_minggong(self, year_gan: str, month_zhi: str, hour_zhi: str, year_nayin: str) -> Dict[str, Any]:
+        """
+        计算命宫
+        口诀：子起正月逆生月，时落生月顺至卯
+        快速公式：命宫地支 = (10 - 月数 - 时辰数) mod 12
+        """
+        month_num = self.ZHI_INDEX.get(month_zhi, 0) + 1
+        hour_num = self.HOUR_ZHI_NUM.get(hour_zhi, 1)
+        
+        minggong_zhi_index = (10 - month_num - hour_num) % 12
+        minggong_zhi = self.ZHI_LIST[minggong_zhi_index]
+        
+        first_month_gan = self.WUHUTUN.get(year_gan, "丙")
+        first_month_gan_index = self.GAN_LIST.index(first_month_gan)
+        minggong_gan_index = (first_month_gan_index + month_num - 1) % 10
+        minggong_gan = self.GAN_LIST[minggong_gan_index]
+        
+        ganzhi = minggong_gan + minggong_zhi
+        nayin = self._get_nayin(ganzhi)
+        wuxing = self.NAYIN_WUXING.get(nayin, "")
+        changsheng = self._get_changsheng_by_nayin(nayin, minggong_zhi)
+        nian_nayin_changsheng = self._get_changsheng_by_nayin(year_nayin, minggong_zhi)
+        
+        return {
+            "gan": minggong_gan,
+            "zhi": minggong_zhi,
+            "ganzhi": ganzhi,
+            "nayin": nayin,
+            "wuxing": wuxing,
+            "changsheng": changsheng,
+            "nian_nayin_changsheng": nian_nayin_changsheng
+        }
+    
+    def _calculate_shengong(self, year_gan: str, month_zhi: str, hour_zhi: str, year_nayin: str) -> Dict[str, Any]:
+        """
+        计算身宫
+        口诀：子起正月顺生月，时落生月逆至酉
+        快速公式：身宫地支 = (月数 + 时辰数) mod 12
+        """
+        month_num = self.ZHI_INDEX.get(month_zhi, 0) + 1
+        hour_num = self.HOUR_ZHI_NUM.get(hour_zhi, 1)
+        
+        shengong_zhi_index = (month_num + hour_num) % 12
+        shengong_zhi = self.ZHI_LIST[shengong_zhi_index]
+        
+        first_month_gan = self.WUHUTUN.get(year_gan, "丙")
+        first_month_gan_index = self.GAN_LIST.index(first_month_gan)
+        shengong_gan_index = (first_month_gan_index + month_num - 1) % 10
+        shengong_gan = self.GAN_LIST[shengong_gan_index]
+        
+        ganzhi = shengong_gan + shengong_zhi
+        nayin = self._get_nayin(ganzhi)
+        wuxing = self.NAYIN_WUXING.get(nayin, "")
+        changsheng = self._get_changsheng_by_nayin(nayin, shengong_zhi)
+        nian_nayin_changsheng = self._get_changsheng_by_nayin(year_nayin, shengong_zhi)
+        
+        return {
+            "gan": shengong_gan,
+            "zhi": shengong_zhi,
+            "ganzhi": ganzhi,
+            "nayin": nayin,
+            "wuxing": wuxing,
+            "changsheng": changsheng,
+            "nian_nayin_changsheng": nian_nayin_changsheng
+        }
+        
+        return {
+            "gan": shengong_gan,
+            "zhi": shengong_zhi,
+            "ganzhi": ganzhi,
+            "nayin": nayin,
+            "wuxing": wuxing,
+            "changsheng": changsheng
+        }
 
 
 def calculate_bazi(year: int, month: int, day: int,
@@ -528,39 +670,35 @@ def print_bazi(result: dict):
                 print(f"  四平(平): {', '.join(ping_list)}")
             if xiong_list:
                 print(f"  四凶(凶): {', '.join(xiong_list)}")
+    
+    if "taiyuan" in result:
+        ty = result["taiyuan"]
+        print("【胎元】（先天受孕之宫）")
+        print(f"  {ty['ganzhi']} - {ty['nayin']}({ty['wuxing']}) - {ty['changsheng']['position']} [{ty['changsheng']['ji_xiong']}]")
+        print(f"  年纳音坐: {ty['nian_nayin_changsheng']['position']} [{ty['nian_nayin_changsheng']['ji_xiong']}]")
+    
+    if "minggong" in result:
+        mg = result["minggong"]
+        print("【命宫】（命之归宿）")
+        print(f"  {mg['ganzhi']} - {mg['nayin']}({mg['wuxing']}) - {mg['changsheng']['position']} [{mg['changsheng']['ji_xiong']}]")
+        print(f"  年纳音坐: {mg['nian_nayin_changsheng']['position']} [{mg['nian_nayin_changsheng']['ji_xiong']}]")
+    
+    if "shengong" in result:
+        sg = result["shengong"]
+        print("【身宫】（后天身心）")
+        print(f"  {sg['ganzhi']} - {sg['nayin']}({sg['wuxing']}) - {sg['changsheng']['position']} [{sg['changsheng']['ji_xiong']}]")
+        print(f"  年纳音坐: {sg['nian_nayin_changsheng']['position']} [{sg['nian_nayin_changsheng']['ji_xiong']}]")
 
 
 if __name__ == "__main__":
     print("=" * 50)
-    print("=== 公历输入测试 ===")
+    print("=== 1990年5月15日15:30 测试 ===")
     print("=" * 50)
     result = calculate_bazi(1990, 5, 15, 15, 30)
     print_bazi(result)
     
     print("\n" + "=" * 50)
-    print("=== 农历输入测试 ===")
-    print("=" * 50)
-    result = calculate_bazi(1990, 4, 21, 15, 30, is_lunar=True)
-    print_bazi(result)
-    
-    print("\n" + "=" * 50)
-    print("=== 干支输入测试 ===")
-    print("=" * 50)
-    result = calculate_bazi(0, 0, 0, is_ganzhi=True, ganzhi_input="甲子/丙寅/戊辰/壬申")
-    print_bazi(result)
-    
-    print("\n" + "=" * 50)
-    print("=== 真太阳时测试 ===")
-    print("=" * 50)
-    result1 = calculate_bazi(1990, 5, 15, 15, 30, longitude=120, use_true_solar=False)
-    result2 = calculate_bazi(1990, 5, 15, 15, 30, longitude=120, use_true_solar=True)
-    print(f"输入: 1990年5月15日15:30 (平太阳时)")
-    print_bazi(result1)
-    print(f"--- 真太阳时: {result2['true_solar_time']} ---")
-    print_bazi(result2)
-    
-    print("\n" + "=" * 50)
-    print("=== 2006年1月1日测试 ===")
+    print("=== 2006年1月1日12:30 测试 ===")
     print("=" * 50)
     result = calculate_bazi(2006, 1, 1, 12, 30)
     print_bazi(result)

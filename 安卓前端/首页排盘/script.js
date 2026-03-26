@@ -1,0 +1,723 @@
+// ===== 全局状态 =====
+let currentDateType = 'solar';
+
+// ===== 初始化 =====
+document.addEventListener('DOMContentLoaded', async function() {
+    initDateSelectors();
+    initButtonGroups();
+    initCalculateButton();
+    initDefaultDate();
+    
+    // 检查URL参数，如果是从记录页面跳转过来的，加载记录
+    await loadRecordFromUrl();
+});
+
+// ===== 初始化默认日期 =====
+function initDefaultDate() {
+    const yearSelect = document.getElementById('year-select');
+    yearSelect.value = 1990;
+    updateMonths();
+    yearSelect.value = 1990;
+    const monthSelect = document.getElementById('month-select');
+    monthSelect.value = 5;
+    updateDays();
+    monthSelect.value = 5;
+    const daySelect = document.getElementById('day-select');
+    daySelect.value = 15;
+}
+
+// ===== 初始化日期选择器 =====
+function initDateSelectors() {
+    const yearSelect = document.getElementById('year-select');
+    const monthSelect = document.getElementById('month-select');
+    const daySelect = document.getElementById('day-select');
+    
+    const currentYear = new Date().getFullYear();
+    const startYear = currentYear - 100;
+    const endYear = currentYear + 1;
+    
+    for (let y = startYear; y <= endYear; y++) {
+        const option = document.createElement('option');
+        option.value = y;
+        option.textContent = y + '年';
+        yearSelect.appendChild(option);
+    }
+    
+    yearSelect.addEventListener('change', updateMonths);
+    monthSelect.addEventListener('change', updateDays);
+}
+
+function updateMonths() {
+    const monthSelect = document.getElementById('month-select');
+    const currentMonth = monthSelect.value;
+    
+    monthSelect.innerHTML = '';
+    for (let m = 1; m <= 12; m++) {
+        const option = document.createElement('option');
+        option.value = m;
+        option.textContent = m + '月';
+        monthSelect.appendChild(option);
+    }
+    
+    if (currentMonth && currentMonth <= 12) {
+        monthSelect.value = currentMonth;
+    }
+    updateDays();
+}
+
+function updateDays() {
+    const yearSelect = document.getElementById('year-select');
+    const monthSelect = document.getElementById('month-select');
+    const daySelect = document.getElementById('day-select');
+    const currentDay = daySelect.value;
+    
+    const year = parseInt(yearSelect.value);
+    const month = parseInt(monthSelect.value);
+    
+    let daysInMonth = currentDateType === 'lunar' 
+        ? getLunarDaysInMonth(year, month) 
+        : getSolarDaysInMonth(year, month);
+    
+    daySelect.innerHTML = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+        const option = document.createElement('option');
+        option.value = d;
+        option.textContent = d + '日';
+        daySelect.appendChild(option);
+    }
+    
+    if (currentDay && currentDay <= daysInMonth) {
+        daySelect.value = currentDay;
+    }
+}
+
+function getSolarDaysInMonth(year, month) {
+    if (month === 2) {
+        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0) ? 29 : 28;
+    }
+    return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
+function getLunarDaysInMonth(year, month) {
+    const leapMonth = getLunarLeapMonth(year);
+    if (month === leapMonth) return 29;
+    if (leapMonth === 0 || month < leapMonth) {
+        return month % 2 === 0 ? 30 : 29;
+    } else {
+        return month % 2 === 0 ? 29 : 30;
+    }
+}
+
+function getLunarLeapMonth(year) {
+    const leapMonths = {
+        1990: 8, 1995: 8, 1998: 5, 2001: 4, 2004: 2, 2006: 7, 
+        2009: 5, 2012: 4, 2014: 9, 2017: 6, 2020: 4, 2023: 2,
+        2025: 6, 2028: 5
+    };
+    return leapMonths[year] || 0;
+}
+
+// ===== 初始化按钮组 =====
+function initButtonGroups() {
+    const genderGroup = document.getElementById('gender-group');
+    const dateTypeGroup = document.getElementById('date-type-group');
+    
+    genderGroup.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-gender')) {
+            genderGroup.querySelectorAll('.btn-gender').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+        }
+    });
+    
+    dateTypeGroup.addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-date-type')) {
+            dateTypeGroup.querySelectorAll('.btn-date-type').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            currentDateType = e.target.dataset.value;
+            document.getElementById('leap-month-label').classList.toggle('hidden', currentDateType === 'solar');
+            updateDays();
+        }
+    });
+}
+
+// ===== 初始化排盘按钮 =====
+function initCalculateButton() {
+    document.getElementById('calculate-btn').addEventListener('click', calculateBazi);
+}
+
+// ===== 排盘计算 =====
+async function calculateBazi() {
+    const name = document.getElementById('name').value || '匿名';
+    const gender = document.querySelector('#gender-group .btn-gender.active').dataset.value;
+    const year = parseInt(document.getElementById('year-select').value);
+    const month = parseInt(document.getElementById('month-select').value);
+    const day = parseInt(document.getElementById('day-select').value);
+    const hour = parseInt(document.getElementById('hour').value);
+    const minute = parseInt(document.getElementById('minute').value);
+    const longitude = parseFloat(document.getElementById('longitude').value) || 120;
+    const useTrueSolar = document.getElementById('true-solar').checked;
+    
+    if (!year || !month || !day) {
+        alert('请选择完整日期');
+        return;
+    }
+    
+    let requestData = {
+        name, gender, date_type: currentDateType,
+        hour, minute, longitude, use_true_solar: useTrueSolar
+    };
+    
+    if (currentDateType === 'solar') {
+        requestData.solar_year = year;
+        requestData.solar_month = month;
+        requestData.solar_day = day;
+    } else {
+        requestData.lunar_year = year;
+        requestData.lunar_month = month;
+        requestData.lunar_day = day;
+        requestData.is_leap_month = document.getElementById('leap-month').checked;
+    }
+    
+    try {
+        showLoading(true);
+        const response = await fetch('http://localhost:5000/api/calculate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestData)
+        });
+        
+        if (!response.ok) throw new Error('网络请求失败');
+        
+        const result = await response.json();
+        displayResult(result);
+        await saveRecord(requestData, result);
+        
+    } catch (error) {
+        alert('计算失败: ' + error.message + '\n请确保后端服务已启动');
+    } finally {
+        showLoading(false);
+    }
+}
+
+function showLoading(show) {
+    const btn = document.getElementById('calculate-btn');
+    btn.textContent = show ? '计算中...' : '开始排盘';
+    btn.disabled = show;
+}
+
+// ===== 显示结果 =====
+function displayResult(result) {
+    const resultCard = document.getElementById('result-card');
+    resultCard.style.display = 'block';
+    
+    // 显示顶部信息
+    displayHeaderInfo(result);
+    
+    // 显示排盘表格
+    displayPaiPanTable(result);
+    
+    // 显示三垣
+    displaySanyuan(result);
+    
+    // 显示十二长生
+    displayChangshengDetails(result);
+    
+    // 隐藏旧的显示区域（如果存在）
+    const oldSections = document.querySelectorAll('.result-section');
+    oldSections.forEach(section => section.style.display = 'none');
+    
+    resultCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+function displayBazi(result) {
+    const container = document.getElementById('bazi-display');
+    const pillars = ['year', 'month', 'day', 'hour'];
+    
+    container.innerHTML = pillars.map(p => `
+        <div class="bazi-pillar ${p === 'year' ? 'year' : ''}">
+            <span class="gan-zhi">${result[p] || ''}</span>
+            <span class="nayin">${result[p + '_nayin'] || ''}</span>
+        </div>
+    `).join('');
+}
+
+function displayNayin(result) {
+    const container = document.getElementById('nayin-display');
+    const pillars = ['year', 'month', 'day', 'hour'];
+    const labels = ['年', '月', '日', '时'];
+    
+    container.innerHTML = pillars.map((p, i) => `
+        <div class="nayin-item">
+            <span class="pillar">${labels[i]}</span>
+            <span class="value">${result[p + '_nayin'] || ''}</span>
+        </div>
+    `).join('');
+}
+
+function displaySanyuan(result) {
+    const container = document.getElementById('sanyuan-display');
+    const sanyuanNames = { taiyuan: '胎元', minggong: '命宫', shengong: '身宫' };
+    
+    container.innerHTML = ['taiyuan', 'minggong', 'shengong'].map(key => {
+        const s = result[key];
+        if (!s) return '';
+        return `
+            <div class="sanyuan-item">
+                <div>
+                    <div class="name">${sanyuanNames[key]}</div>
+                    <div class="nayin-info">${s.nayin || '未知'} - ${s.changsheng?.position || '未知'}</div>
+                </div>
+                <div class="value">${s.ganzhi || '未知'}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function displayChangsheng(result) {
+    const container = document.getElementById('changsheng-display');
+    if (!result.nayin_changsheng) return;
+    
+    const pillars = ['year', 'month', 'day', 'hour'];
+    const labels = ['年', '月', '日', '时'];
+    
+    container.innerHTML = pillars.map((p, i) => {
+        const cs = result.nayin_changsheng[p];
+        if (!cs) return '';
+        const cls = cs.ji_xiong === '吉' ? 'ji' : cs.ji_xiong === '平' ? 'ping' : 'xiong';
+        return `
+            <div class="changsheng-item">
+                <span>${labels[i]}柱</span>
+                <span>${cs.nayin} ${cs.position}</span>
+                <span class="ji-xiong ${cls}">${cs.ji_xiong}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function displayNianNayin(result) {
+    const container = document.getElementById('nian-nayin-display');
+    if (!result.nian_gan_changsheng) return;
+    
+    const branches = ['month_zhi', 'day_zhi', 'hour_zhi'];
+    const labels = ['月', '日', '时'];
+    const yearNayin = result.year_nayin || '';
+    
+    container.innerHTML = branches.map((key, i) => {
+        const cs = result.nian_gan_changsheng[key];
+        if (!cs) return '';
+        const cls = cs.ji_xiong === '吉' ? 'ji' : cs.ji_xiong === '平' ? 'ping' : 'xiong';
+        return `
+            <div class="nian-nayin-item">
+                <span>${labels[i]}支</span>
+                <span>${yearNayin} ${cs.position}</span>
+                <span class="ji-xiong ${cls}">${cs.ji_xiong}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+// ===== 新的显示函数 =====
+
+// 显示顶部信息
+function displayHeaderInfo(result) {
+    // 显示姓名
+    const nameElement = document.getElementById('info-name');
+    if (nameElement && result.name) {
+        nameElement.textContent = result.name;
+    }
+    
+    // 显示阳历
+    const solarElement = document.getElementById('info-solar');
+    if (solarElement && result.solar_date) {
+        const time = result.true_solar_time || '';
+        solarElement.textContent = `${result.solar_date} ${time}`;
+    }
+    
+    // 显示农历
+    const lunarElement = document.getElementById('info-lunar');
+    if (lunarElement && result.lunar_date) {
+        lunarElement.textContent = result.lunar_date;
+    }
+    
+    // 显示节气
+    const solarTermElement = document.getElementById('info-solar-term');
+    if (solarTermElement && result.solar_term) {
+        solarTermElement.textContent = result.solar_term;
+    }
+}
+
+// 显示排盘表格
+function displayPaiPanTable(result) {
+    // 显示十神
+    displayTenGods(result);
+    
+    // 显示天干地支
+    displayHeavenlyStemAndEarthlyBranch(result);
+    
+    // 显示纳音
+    displayNayinRow(result);
+    
+    // 显示神煞（预留）
+    displayShenShaRow(result);
+}
+
+// 显示十神
+function displayTenGods(result) {
+    const tenGods = result.ten_gods || {};
+    
+    // 年柱十神
+    const yearElement = document.getElementById('ten-god-year');
+    if (yearElement) {
+        yearElement.textContent = tenGods.year_gan || '';
+    }
+    
+    // 月柱十神
+    const monthElement = document.getElementById('ten-god-month');
+    if (monthElement) {
+        monthElement.textContent = tenGods.month_gan || '';
+    }
+    
+    // 日柱十神
+    const dayElement = document.getElementById('ten-god-day');
+    if (dayElement) {
+        dayElement.textContent = tenGods.day_gan || '';
+    }
+    
+    // 时柱十神
+    const hourElement = document.getElementById('ten-god-hour');
+    if (hourElement) {
+        hourElement.textContent = tenGods.hour_gan || '';
+    }
+    
+    // 胎元十神（暂时留空）
+    const taiyuanElement = document.getElementById('ten-god-taiyuan');
+    if (taiyuanElement) {
+        taiyuanElement.textContent = '胎';
+    }
+}
+
+// 显示天干地支
+function displayHeavenlyStemAndEarthlyBranch(result) {
+    // 年柱
+    const yearStem = document.getElementById('stem-year');
+    const yearBranch = document.getElementById('branch-year');
+    if (yearStem && yearBranch && result.year) {
+        const yearGan = result.year.charAt(0); // 天干
+        const yearZhi = result.year.charAt(1); // 地支
+        yearStem.textContent = yearGan;
+        yearBranch.textContent = yearZhi;
+        
+        // 添加五行颜色
+        yearStem.className = `table-cell stem-cell ${getWuxingClass(yearGan)}`;
+        yearBranch.className = `table-cell branch-cell ${getWuxingClass(yearZhi)}`;
+    }
+    
+    // 月柱
+    const monthStem = document.getElementById('stem-month');
+    const monthBranch = document.getElementById('branch-month');
+    if (monthStem && monthBranch && result.month) {
+        const monthGan = result.month.charAt(0);
+        const monthZhi = result.month.charAt(1);
+        monthStem.textContent = monthGan;
+        monthBranch.textContent = monthZhi;
+        
+        monthStem.className = `table-cell stem-cell ${getWuxingClass(monthGan)}`;
+        monthBranch.className = `table-cell branch-cell ${getWuxingClass(monthZhi)}`;
+    }
+    
+    // 日柱
+    const dayStem = document.getElementById('stem-day');
+    const dayBranch = document.getElementById('branch-day');
+    if (dayStem && dayBranch && result.day) {
+        const dayGan = result.day.charAt(0);
+        const dayZhi = result.day.charAt(1);
+        dayStem.textContent = dayGan;
+        dayBranch.textContent = dayZhi;
+        
+        dayStem.className = `table-cell stem-cell ${getWuxingClass(dayGan)}`;
+        dayBranch.className = `table-cell branch-cell ${getWuxingClass(dayZhi)}`;
+    }
+    
+    // 时柱
+    const hourStem = document.getElementById('stem-hour');
+    const hourBranch = document.getElementById('branch-hour');
+    if (hourStem && hourBranch && result.hour) {
+        const hourGan = result.hour.charAt(0);
+        const hourZhi = result.hour.charAt(1);
+        hourStem.textContent = hourGan;
+        hourBranch.textContent = hourZhi;
+        
+        hourStem.className = `table-cell stem-cell ${getWuxingClass(hourGan)}`;
+        hourBranch.className = `table-cell branch-cell ${getWuxingClass(hourZhi)}`;
+    }
+    
+    // 胎元
+    const taiyuan = result.taiyuan || {};
+    const taiyuanStem = document.getElementById('stem-taiyuan');
+    const taiyuanBranch = document.getElementById('branch-taiyuan');
+    if (taiyuanStem && taiyuanBranch && taiyuan.ganzhi) {
+        const taiyuanGan = taiyuan.ganzhi.charAt(0);
+        const taiyuanZhi = taiyuan.ganzhi.charAt(1);
+        taiyuanStem.textContent = taiyuanGan;
+        taiyuanBranch.textContent = taiyuanZhi;
+        
+        taiyuanStem.className = `table-cell stem-cell ${getWuxingClass(taiyuanGan)}`;
+        taiyuanBranch.className = `table-cell branch-cell ${getWuxingClass(taiyuanZhi)}`;
+    }
+}
+
+// 显示纳音行
+function displayNayinRow(result) {
+    // 年柱纳音
+    const yearNayin = document.getElementById('nayin-year');
+    if (yearNayin) {
+        yearNayin.textContent = result.year_nayin || '';
+    }
+    
+    // 月柱纳音
+    const monthNayin = document.getElementById('nayin-month');
+    if (monthNayin) {
+        monthNayin.textContent = result.month_nayin || '';
+    }
+    
+    // 日柱纳音
+    const dayNayin = document.getElementById('nayin-day');
+    if (dayNayin) {
+        dayNayin.textContent = result.day_nayin || '';
+    }
+    
+    // 时柱纳音
+    const hourNayin = document.getElementById('nayin-hour');
+    if (hourNayin) {
+        hourNayin.textContent = result.hour_nayin || '';
+    }
+    
+    // 胎元纳音
+    const taiyuan = result.taiyuan || {};
+    const taiyuanNayin = document.getElementById('nayin-taiyuan');
+    if (taiyuanNayin) {
+        taiyuanNayin.textContent = taiyuan.nayin || '';
+    }
+}
+
+// 显示神煞行（预留）
+function displayShenShaRow(result) {
+    // 这里可以添加神煞显示逻辑
+    // 目前先显示预留信息
+    const shenShaCells = document.querySelectorAll('.shen-sha-cell');
+    shenShaCells.forEach(cell => {
+        cell.textContent = '神煞预留';
+    });
+}
+
+// 显示三垣（新版本）
+function displaySanyuan(result) {
+    // 胎元
+    const taiyuan = result.taiyuan || {};
+    displaySanyuanItem('taiyuan', taiyuan);
+    
+    // 命宫
+    const minggong = result.minggong || {};
+    displaySanyuanItem('minggong', minggong);
+    
+    // 身宫
+    const shengong = result.shengong || {};
+    displaySanyuanItem('shengong', shengong);
+}
+
+// 显示单个三垣项
+function displaySanyuanItem(type, data) {
+    const ganzhiElement = document.getElementById(`${type}-ganzhi`);
+    const nayinElement = document.getElementById(`${type}-nayin`);
+    const changshengElement = document.getElementById(`${type}-changsheng`);
+    
+    if (ganzhiElement && data.ganzhi) {
+        ganzhiElement.textContent = data.ganzhi;
+    }
+    
+    if (nayinElement && data.nayin) {
+        nayinElement.textContent = data.nayin;
+    }
+    
+    if (changshengElement && data.changsheng) {
+        const position = data.changsheng.position || '未知';
+        const jiXiong = data.changsheng.ji_xiong || '未知';
+        changshengElement.textContent = `${position} (${jiXiong})`;
+    }
+}
+
+// 显示十二长生详细
+function displayChangshengDetails(result) {
+    // 自坐长生
+    const selfChangsheng = document.getElementById('self-changsheng');
+    if (selfChangsheng && result.nayin_changsheng) {
+        const changshengData = result.nayin_changsheng;
+        let html = '';
+        
+        // 年柱
+        if (changshengData.year) {
+            html += `<div>年柱: ${changshengData.year.nayin} ${changshengData.year.position} (${changshengData.year.ji_xiong})</div>`;
+        }
+        
+        // 月柱
+        if (changshengData.month) {
+            html += `<div>月柱: ${changshengData.month.nayin} ${changshengData.month.position} (${changshengData.month.ji_xiong})</div>`;
+        }
+        
+        // 日柱
+        if (changshengData.day) {
+            html += `<div>日柱: ${changshengData.day.nayin} ${changshengData.day.position} (${changshengData.day.ji_xiong})</div>`;
+        }
+        
+        // 时柱
+        if (changshengData.hour) {
+            html += `<div>时柱: ${changshengData.hour.nayin} ${changshengData.hour.position} (${changshengData.hour.ji_xiong})</div>`;
+        }
+        
+        selfChangsheng.innerHTML = html;
+    }
+    
+    // 年纳音坐支长生
+    const nayinChangsheng = document.getElementById('nayin-changsheng');
+    if (nayinChangsheng && result.nian_gan_changsheng) {
+        const changshengData = result.nian_gan_changsheng;
+        let html = '';
+        
+        // 月支
+        if (changshengData.month_zhi) {
+            html += `<div>月支: ${changshengData.month_zhi.nayin} ${changshengData.month_zhi.position} (${changshengData.month_zhi.ji_xiong})</div>`;
+        }
+        
+        // 日支
+        if (changshengData.day_zhi) {
+            html += `<div>日支: ${changshengData.day_zhi.nayin} ${changshengData.day_zhi.position} (${changshengData.day_zhi.ji_xiong})</div>`;
+        }
+        
+        // 时支
+        if (changshengData.hour_zhi) {
+            html += `<div>时支: ${changshengData.hour_zhi.nayin} ${changshengData.hour_zhi.position} (${changshengData.hour_zhi.ji_xiong})</div>`;
+        }
+        
+        nayinChangsheng.innerHTML = html;
+    }
+}
+
+// 获取五行CSS类
+function getWuxingClass(zhi) {
+    // 天干地支五行映射
+    const wuxingMap = {
+        // 天干
+        '甲': 'wood', '乙': 'wood',
+        '丙': 'fire', '丁': 'fire',
+        '戊': 'earth', '己': 'earth',
+        '庚': 'metal', '辛': 'metal',
+        '壬': 'water', '癸': 'water',
+        // 地支
+        '寅': 'wood', '卯': 'wood',
+        '巳': 'fire', '午': 'fire',
+        '辰': 'earth', '戌': 'earth', '丑': 'earth', '未': 'earth',
+        '申': 'metal', '酉': 'metal',
+        '亥': 'water', '子': 'water'
+    };
+    
+    return wuxingMap[zhi] || '';
+}
+
+// ===== 自动保存记录 =====
+async function saveRecord(inputData, resultData) {
+    try {
+        if (!db.db) await db.init();
+        
+        const dateType = inputData.date_type;
+        const dateDisplay = dateType === 'solar' 
+            ? `阳历${resultData.solar_date || ''}` 
+            : `农历${resultData.lunar_date || ''}`;
+        
+        const record = {
+            name: inputData.name || '匿名',
+            gender: inputData.gender === 'male' ? '男' : '女',
+            dateType: dateType,
+            dateDisplay: dateDisplay,
+            solarDate: resultData.solar_date || '',
+            lunarDate: resultData.lunar_date || '',
+            year: resultData.year || '',
+            month: resultData.month || '',
+            day: resultData.day || '',
+            hour: resultData.hour || '',
+            yearNayin: resultData.year_nayin || '',
+            monthNayin: resultData.month_nayin || '',
+            dayNayin: resultData.day_nayin || '',
+            hourNayin: resultData.hour_nayin || '',
+            zodiac: resultData.zodiac || '',
+            fullData: resultData  // 保存完整的API结果
+        };
+        
+        await db.addRecord(record);
+        console.log('记录已自动保存，包含完整数据');
+    } catch (error) {
+        console.error('自动保存失败:', error);
+    }
+}
+
+// ===== 从URL加载记录 =====
+async function loadRecordFromUrl() {
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const recordId = urlParams.get('recordId');
+        
+        if (!recordId) {
+            // 没有recordId参数，正常初始化
+            return;
+        }
+        
+        // 显示加载状态
+        showLoading(true);
+        
+        // 确保数据库已初始化
+        if (!db.db) await db.init();
+        
+        // 从数据库获取记录
+        const record = await db.getRecord(parseInt(recordId));
+        
+        if (!record) {
+            console.error('未找到记录:', recordId);
+            showLoading(false);
+            return;
+        }
+        
+        // 如果有完整数据，直接显示
+        if (record.fullData) {
+            displayResult(record.fullData);
+            
+            // 填充表单数据（可选）
+            if (record.name) {
+                document.getElementById('name').value = record.name;
+            }
+            
+            // 更新按钮状态
+            const btn = document.getElementById('calculate-btn');
+            btn.textContent = '已加载记录';
+            btn.disabled = true;
+            
+            console.log('已加载记录:', record.name);
+        } else {
+            // 如果没有完整数据，提示用户
+            console.log('记录没有完整数据，显示基本信息');
+            alert('该记录没有完整的排盘数据，将显示基本信息。如需完整数据，请重新计算。');
+        }
+        
+        showLoading(false);
+    } catch (error) {
+        console.error('加载记录失败:', error);
+        showLoading(false);
+    }
+}
+
+// ===== 底部导航 =====
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        this.classList.add('active');
+    });
+});

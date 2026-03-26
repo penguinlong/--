@@ -1,0 +1,102 @@
+# -*- coding: utf-8 -*-
+"""
+禄命法八字排盘 API
+运行方式: python server.py
+接口: POST /api/calculate
+"""
+
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+import sys
+import os
+
+algo_path = os.path.join(os.path.dirname(__file__), '..', '..', '算法')
+sys.path.insert(0, os.path.abspath(algo_path))
+
+from 八字排盘算法 import calculate_bazi
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route('/')
+def index():
+    return '''
+    <!DOCTYPE html>
+    <html>
+    <head><title>禄命排盘API</title></head>
+    <body style="font-family: Arial; padding: 20px; background: #1A1A1A; color: #fff;">
+        <h1 style="color: #D4AF37;">禄命法八字排盘 API</h1>
+        <p>API 端点: POST /api/calculate</p>
+        <pre style="background: #252525; padding: 15px; border-radius: 8px;">
+请求示例:
+{
+    "name": "张三",
+    "gender": "male",
+    "date_type": "solar",
+    "solar_year": 2006,
+    "solar_month": 1,
+    "solar_day": 1,
+    "hour": 12,
+    "minute": 30,
+    "longitude": 120,
+    "use_true_solar": true
+}
+        </pre>
+    </body>
+    </html>
+    '''
+
+@app.route('/api/calculate', methods=['POST'])
+def calculate():
+    try:
+        data = request.get_json()
+        
+        name = data.get('name', '匿名')
+        gender = data.get('gender', 'male')
+        date_type = data.get('date_type', 'solar')
+        hour = data.get('hour', 12)
+        minute = data.get('minute', 0)
+        longitude = data.get('longitude', 120)
+        use_true_solar = data.get('use_true_solar', True)
+        
+        if date_type == 'solar':
+            year = data.get('solar_year')
+            month = data.get('solar_month')
+            day = data.get('solar_day')
+            
+            if not all([year, month, day]):
+                return jsonify({'error': '缺少公历日期参数'}), 400
+            
+            result = calculate_bazi(year, month, day, hour, minute,
+                                   is_lunar=False,
+                                   longitude=longitude,
+                                   use_true_solar=use_true_solar)
+        else:
+            year = data.get('lunar_year')
+            month = data.get('lunar_month')
+            day = data.get('lunar_day')
+            is_leap_month = data.get('is_leap_month', False)
+            
+            if not all([year, month, day]):
+                return jsonify({'error': '缺少农历日期参数'}), 400
+            
+            result = calculate_bazi(year, month, day, hour, minute,
+                                   is_lunar=True,
+                                   is_leap_month=is_leap_month,
+                                   longitude=longitude,
+                                   use_true_solar=use_true_solar)
+        
+        result['name'] = name
+        result['gender'] = gender
+        
+        return jsonify(result)
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+if __name__ == '__main__':
+    print('=' * 50)
+    print('禄命排盘 API 已启动')
+    print('访问地址: http://localhost:5000')
+    print('=' * 50)
+    app.run(host='0.0.0.0', port=5000, debug=True)

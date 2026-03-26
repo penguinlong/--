@@ -27,7 +27,8 @@ class NayinChangshengCalculator:
         "壁上土": "土", "金箔金": "金", "覆灯火": "火",
         "天河水": "水", "大驿土": "土", "钗钏金": "金",
         "桑柘木": "木", "大溪水": "水", "砂石土": "土",
-        "天上火": "火", "石榴木": "木", "大海水": "水"
+        "天上火": "火", "石榴木": "木", "大海水": "水",
+        "泉中水": "水"
     }
     
     NAYIN_CHANGSHENG = {
@@ -136,13 +137,39 @@ class NayinChangshengCalculator:
             "hour": self.get_changsheng_info(hour_ganzhi, hour_ganzhi[1])
         }
     
-    def calculate_nian_gan_changsheng(self, year_ganzhi: str, month_ganzhi: str,
-                                       day_ganzhi: str, hour_ganzhi: str) -> dict:
-        """计算年干坐月日时三支纳音十二长生"""
+    def calculate_year_nayin_changsheng(self, year_ganzhi: str, year_nayin: str,
+                                         month_ganzhi: str, day_ganzhi: str, 
+                                         hour_ganzhi: str) -> dict:
+        """
+        计算年柱纳音坐月日时三支的十二长生
+        禄命法：以年柱纳音五行为基准，计算坐月、日、时三支的十二长生状态
+        """
         return {
-            "month_zhi": self.get_changsheng_by_gan(year_ganzhi[0], month_ganzhi[1]),
-            "day_zhi": self.get_changsheng_by_gan(year_ganzhi[0], day_ganzhi[1]),
-            "hour_zhi": self.get_changsheng_by_gan(year_ganzhi[0], hour_ganzhi[1])
+            "month_zhi": self.get_changsheng_by_nayin(year_nayin, month_ganzhi[1]),
+            "day_zhi": self.get_changsheng_by_nayin(year_nayin, day_ganzhi[1]),
+            "hour_zhi": self.get_changsheng_by_nayin(year_nayin, hour_ganzhi[1])
+        }
+    
+    def get_changsheng_by_nayin(self, nayin: str, zhi: str) -> dict:
+        """根据纳音计算地支的十二长生（用于年纳音坐三支）"""
+        wuxing = self.NAYIN_WUXING.get(nayin, "")
+        changsheng_start = self.NAYIN_CHANGSHENG.get(wuxing, "")
+        
+        if not changsheng_start or not zhi:
+            return {"nayin": nayin, "wuxing": wuxing, "position": "未知", "ji_xiong": "未知"}
+        
+        start_index = self.ZHI_INDEX.get(changsheng_start, 0)
+        zhi_index = self.ZHI_INDEX.get(zhi, 0)
+        
+        position_index = (zhi_index - start_index) % 12
+        position = self.CHANGSHENG_12[position_index]
+        ji_xiong = self.JI_XIONG.get(position, "未知")
+        
+        return {
+            "nayin": nayin,
+            "wuxing": wuxing,
+            "position": position,
+            "ji_xiong": ji_xiong
         }
     
     def summarize_ji_xiong(self, changsheng_dict: dict, pillar_keys: list, 
@@ -226,7 +253,7 @@ if __name__ == "__main__":
     result = {
         "year": "甲子", "month": "丙寅", "day": "戊辰", "hour": "壬申",
         "pillar_changsheng": calc.calculate_pillar_changsheng("甲子", "丙寅", "戊辰", "壬申"),
-        "nian_gan_changsheng": calc.calculate_nian_gan_changsheng("甲子", "丙寅", "戊辰", "壬申")
+        "nian_gan_changsheng": calc.calculate_year_nayin_changsheng("甲子", "海中金", "丙寅", "戊辰", "壬申")
     }
     print_changsheng_result(result, "海中金")
     
@@ -236,6 +263,6 @@ if __name__ == "__main__":
     result = {
         "year": "庚午", "month": "辛巳", "day": "庚辰", "hour": "甲申",
         "pillar_changsheng": calc.calculate_pillar_changsheng("庚午", "辛巳", "庚辰", "甲申"),
-        "nian_gan_changsheng": calc.calculate_nian_gan_changsheng("庚午", "辛巳", "庚辰", "甲申")
+        "nian_gan_changsheng": calc.calculate_year_nayin_changsheng("庚午", "路旁土", "辛巳", "庚辰", "甲申")
     }
     print_changsheng_result(result, "路旁土")
