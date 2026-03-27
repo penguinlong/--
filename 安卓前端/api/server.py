@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.abspath(algo_path))
 
 from 八字排盘算法 import calculate_bazi
 from 流年算法 import get_current_liunian, get_liunian, get_year_months, get_month_days
+from 大运小运算法 import calculate_dayun_xiaoyun
 
 app = Flask(__name__)
 CORS(app)
@@ -152,6 +153,35 @@ def liunian_month():
             return jsonify({'error': '缺少年份或月份参数'}), 400
         
         result = get_month_days(year, month)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/dayun', methods=['POST'])
+def dayun_calculate():
+    """计算大运小运"""
+    try:
+        data = request.get_json()
+        
+        bazi_result = data.get('bazi_result')
+        gender = data.get('gender', 'male')
+        birth_year = data.get('birth_year')
+        birth_month = data.get('birth_month')
+        birth_day = data.get('birth_day')
+        birth_hour = data.get('birth_hour', 12)
+        birth_minute = data.get('birth_minute', 0)
+        
+        if not bazi_result:
+            return jsonify({'error': '缺少八字结果参数'}), 400
+        if not birth_year or not birth_month or not birth_day:
+            return jsonify({'error': '缺少出生日期参数'}), 400
+        
+        result = calculate_dayun_xiaoyun(
+            bazi_result, gender,
+            birth_year, birth_month, birth_day,
+            birth_hour, birth_minute
+        )
         return jsonify(result)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
