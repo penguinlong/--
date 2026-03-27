@@ -63,6 +63,31 @@
                     </select>
                 </div>
 
+                <div class="form-group row between">
+                    <span class="label-text">时区选择</span>
+                    <select id="timezone" class="select-field" style="width: auto;">
+                        <option value="8">UTC+8 北京时间</option>
+                        <option value="9">UTC+9 东京时间</option>
+                        <option value="-5">UTC-5 美东时间</option>
+                        <option value="-8">UTC-8 美西时间</option>
+                        <option value="auto">自动检测</option>
+                    </select>
+                </div>
+
+                <div class="form-group row between">
+                    <span class="label-text">当前时间</span>
+                    <span id="current-time" class="label-text" style="color: #D4AF37;">--</span>
+                </div>
+
+                <div class="form-group row between">
+                    <span class="label-text">当前位置</span>
+                    <span id="current-location" class="label-text" style="color: #D4AF37;">获取中...</span>
+                </div>
+
+                <button type="button" class="btn-secondary" id="refresh-location" style="width: 100%; margin-bottom: 10px;">
+                    📍 获取当前位置
+                </button>
+
                 <div class="form-group">
                     <label class="label-text">出生地经度（默认120°）</label>
                     <input type="number" id="longitude" value="120" step="0.01" class="input-field">
@@ -254,7 +279,7 @@
                 </svg>
                 <span class="nav-text">学堂</span>
             </div>
-            <div class="nav-item" data-page="settings">
+            <div class="nav-item" data-page="settings" onclick="window.location.href='../用户管理/index.html'">
                 <svg class="nav-icon" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/>
                     <path d="M12 2 L12 6 M12 18 L12 22 M2 12 L6 12 M18 12 L22 12" stroke="currentColor" stroke-width="2"/>

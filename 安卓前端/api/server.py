@@ -1,52 +1,35 @@
 # -*- coding: utf-8 -*-
 """
-禄命法八字排盘 API
+禄命法八字排盘 API + Web前端服务
 运行方式: python server.py
-接口: POST /api/calculate
+API接口: POST /api/calculate
+Web访问: http://localhost:5000
 """
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory, redirect
 from flask_cors import CORS
 import sys
 import os
 
-algo_path = os.path.join(os.path.dirname(__file__), '..', '..', '算法')
+# 获取前端目录路径
+current_dir = os.path.dirname(os.path.abspath(__file__))
+frontend_dir = os.path.join(current_dir, '..')
+
+algo_path = os.path.join(current_dir, '..', '..', '算法')
 sys.path.insert(0, os.path.abspath(algo_path))
 
 from 八字排盘算法 import calculate_bazi
 from 流年算法 import get_current_liunian, get_liunian, get_year_months, get_month_days
 from 大运小运算法 import calculate_dayun_xiaoyun
+from 禄命神煞排列算法 import calculate_shensha
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=frontend_dir, static_url_path='')
 CORS(app)
 
 @app.route('/')
 def index():
-    return '''
-    <!DOCTYPE html>
-    <html>
-    <head><title>禄命排盘API</title></head>
-    <body style="font-family: Arial; padding: 20px; background: #1A1A1A; color: #fff;">
-        <h1 style="color: #D4AF37;">禄命法八字排盘 API</h1>
-        <p>API 端点: POST /api/calculate</p>
-        <pre style="background: #252525; padding: 15px; border-radius: 8px;">
-请求示例:
-{
-    "name": "张三",
-    "gender": "male",
-    "date_type": "solar",
-    "solar_year": 2006,
-    "solar_month": 1,
-    "solar_day": 1,
-    "hour": 12,
-    "minute": 30,
-    "longitude": 120,
-    "use_true_solar": true
-}
-        </pre>
-    </body>
-    </html>
-    '''
+    """重定向到排盘页面"""
+    return redirect('/首页排盘/index.html')
 
 @app.route('/api/calculate', methods=['POST'])
 def calculate():
@@ -187,9 +170,88 @@ def dayun_calculate():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/shensha', methods=['POST'])
+def shensha_calculate():
+    """计算神煞排列"""
+    try:
+        data = request.get_json()
+        
+        year_ganzhi = data.get('year_ganzhi')
+        month_ganzhi = data.get('month_ganzhi')
+        day_ganzhi = data.get('day_ganzhi')
+        hour_ganzhi = data.get('hour_ganzhi')
+        year_nayin = data.get('year_nayin', '')
+        dayun_ganzhi = data.get('dayun', '')
+        liunian_ganzhi = data.get('liunian', '')
+        
+        if not all([year_ganzhi, month_ganzhi, day_ganzhi, hour_ganzhi]):
+            return jsonify({'error': '缺少干支参数'}), 400
+        
+        result = calculate_shensha(
+            year_ganzhi, month_ganzhi, 
+            day_ganzhi, hour_ganzhi,
+            year_nayin, dayun_ganzhi, liunian_ganzhi
+        )
+        return jsonify(result)
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+# ===== 静态文件服务 =====
+
+@app.route('/首页排盘/')
+@app.route('/首页排盘/index.html')
+def paipan_page():
+    """排盘页面"""
+    return send_from_directory(os.path.join(frontend_dir, '首页排盘'), 'index.html')
+
+@app.route('/用户管理/')
+@app.route('/用户管理/index.html')
+def user_page():
+    """用户管理页面"""
+    return send_from_directory(os.path.join(frontend_dir, '用户管理'), 'index.html')
+
+@app.route('/records/')
+@app.route('/records/index.html')
+def records_page():
+    """记录页面"""
+    return send_from_directory(os.path.join(frontend_dir, 'records'), 'index.html')
+
+@app.route('/professional/')
+@app.route('/professional/index.html')
+def professional_page():
+    """专业版页面"""
+    return send_from_directory(os.path.join(frontend_dir, 'professional'), 'index.html')
+
+@app.route('/调试/')
+@app.route('/调试/index.html')
+def debug_page():
+    """调试页面"""
+    return send_from_directory(os.path.join(frontend_dir, '调试'), 'index.html')
+
+# 静态资源路由
+@app.route('/<path:filename>')
+def static_files(filename):
+    """其他静态文件"""
+    return send_from_directory(frontend_dir, filename)
+
+
 if __name__ == '__main__':
-    print('=' * 50)
-    print('禄命排盘 API 已启动')
-    print('访问地址: http://localhost:5000')
-    print('=' * 50)
+    print('=' * 60)
+    print('    禄命法八字排盘系统')
+    print('=' * 60)
+    print('')
+    print('  API 服务已启动')
+    print('')
+    print('  访问地址（推荐）:')
+    print('  → http://localhost:5000        (排盘首页)')
+    print('  → http://localhost:5000/用户管理/index.html  (用户管理)')
+    print('')
+    print('  API 接口:')
+    print('  → POST /api/calculate   (排盘计算)')
+    print('  → POST /api/dayun       (大运小运)')
+    print('  → GET  /api/liunian     (流年查询)')
+    print('')
+    print('=' * 60)
     app.run(host='0.0.0.0', port=5000, debug=True)

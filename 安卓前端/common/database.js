@@ -53,31 +53,111 @@ class LumingDatabase {
                     store.createIndex('createdAt', 'createdAt', { unique: false });
                     store.createIndex('zodiac', 'zodiac', { unique: false });
                     store.createIndex('cloudId', 'cloudId', { unique: false }); // 云端ID索引
+                    store.createIndex('actualTime', 'actualTime', { unique: false }); // 实际时间索引
+                    store.createIndex('gender', 'gender', { unique: false }); // 性别索引
+                    store.createIndex('userId', 'userId', { unique: false }); // 用户ID索引
                 }
             };
         });
     }
 
-    // 添加记录
-    async addRecord(record) {
+    // 检查是否存在重复记录
+    async checkDuplicateRecord(actualTime, gender, bazi) {
+        const allRecords = await this.getAllRecords();
+        
+        return allRecords.find(record => {
+            // 检查实际时间是否相同
+            const recordTime = record.actualTime || record.solarDate;
+            if (recordTime !== actualTime) return false;
+            
+            // 检查性别是否相同 - 统一使用中文格式比较
+            if (record.gender !== gender) return false;
+            
+            // 检查八字是否相同
+            const recordBazi = `${record.year}${record.month}${record.day}${record.hour}`;
+            const currentBazi = `${bazi.year}${bazi.month}${bazi.day}${bazi.hour}`;
+            if (recordBazi !== currentBazi) return false;
+            
+            return true;
+        });
+    }
+
+    // 更新记录
+    async updateRecord(id, updatedRecord) {
         return new Promise((resolve, reject) => {
             const tx = this.db.transaction(STORE_NAME, 'readwrite');
             const store = tx.objectStore(STORE_NAME);
             
-            record.createdAt = new Date().toISOString();
-            record.cloudId = null; // 云端ID，同步后设置
+            // 保留原有的ID和创建时间
+            updatedRecord.id = id;
+            updatedRecord.updatedAt = new Date().toISOString();
             
-            const request = store.add(record);
+            const request = store.put(updatedRecord);
             
             request.onsuccess = () => {
-                // 如果启用云端同步，立即同步这条记录
+                // 如果启用云端同步，同步更新后的记录
                 if (CLOUD_CONFIG.enabled) {
-                    this.syncToCloud([record]);
+                    this.syncToCloud([updatedRecord]);
                 }
                 resolve(request.result);
             };
             request.onerror = () => reject(request.error);
         });
+    }
+
+    // 添加记录（修改版，包含去重检查）
+    async addRecord(record) {
+        try {
+            // 确保数据库已初始化
+            if (!this.db) await this.init();
+            
+            // 检查是否存在重复记录
+            const duplicate = await this.checkDuplicateRecord(
+                record.actualTime || record.solarDate,
+                record.gender,
+                {
+                    year: record.year,
+                    month: record.month,
+                    day: record.day,
+                    hour: record.hour
+                }
+            );
+            
+            if (duplicate) {
+                console.log('发现重复记录，删除旧记录:', duplicate.id);
+                // 删除旧记录，然后添加新记录
+                await this.deleteRecord(duplicate.id);
+            }
+            
+            // 没有重复，正常添加
+            return new Promise((resolve, reject) => {
+                const tx = this.db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                
+                record.createdAt = new Date().toISOString();
+                record.cloudId = null; // 云端ID，同步后设置
+                
+                // 如果没有用户ID，设置为null（游客数据）
+                if (!record.userId) {
+                    record.userId = null;
+                    record.userType = 'guest';
+                }
+                
+                const request = store.add(record);
+                
+                request.onsuccess = () => {
+                    // 如果启用云端同步，立即同步这条记录
+                    if (CLOUD_CONFIG.enabled) {
+                        this.syncToCloud([record]);
+                    }
+                    resolve(request.result);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        } catch (error) {
+            console.error('添加记录失败:', error);
+            throw error;
+        }
     }
 
     // 获取所有记录

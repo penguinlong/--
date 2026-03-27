@@ -1,5 +1,7 @@
 // ===== 全局状态 =====
 let currentDateType = 'solar';
+let currentLongitude = 120; // 默认经度
+let currentTimezone = 8; // 默认时区（北京时间）
 
 // ===== 初始化 =====
 document.addEventListener('DOMContentLoaded', async function() {
@@ -8,9 +10,115 @@ document.addEventListener('DOMContentLoaded', async function() {
     initCalculateButton();
     initDefaultDate();
     
+    // 初始化时区和位置
+    await initTimeAndLocation();
+    
     // 检查URL参数，如果是从记录页面跳转过来的，加载记录
     await loadRecordFromUrl();
 });
+
+// ===== 初始化时区和位置 =====
+async function initTimeAndLocation() {
+    // 更新当前时间
+    updateCurrentTime();
+    setInterval(updateCurrentTime, 60000); // 每分钟更新时间
+    
+    // 获取位置（每小时更新）
+    await getLocationAndUpdate();
+    
+    // 【重要】初始化时设置默认日期为今天（覆盖initDefaultDate的1990年）
+    updateDefaultDateToNow();
+    
+    // 绑定刷新位置按钮
+    document.getElementById('refresh-location')?.addEventListener('click', async () => {
+        await getLocationAndUpdate();
+    });
+    
+    // 绑定时区选择
+    document.getElementById('timezone')?.addEventListener('change', (e) => {
+        if (e.target.value === 'auto') {
+            currentTimezone = -new Date().getTimezoneOffset() / 60;
+        } else {
+            currentTimezone = parseFloat(e.target.value);
+        }
+        updateCurrentTime();
+        updateDefaultDateToNow();
+    });
+}
+
+// ===== 更新当前时间显示 =====
+function updateCurrentTime() {
+    const now = new Date();
+    const options = { 
+        timeZone: `Etc/GMT${currentTimezone >= 0 ? '-' : '+'}${Math.abs(currentTimezone)}`,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+    };
+    try {
+        const timeStr = now.toLocaleString('zh-CN', options);
+        const timeEl = document.getElementById('current-time');
+        if (timeEl) timeEl.textContent = timeStr;
+    } catch (e) {
+        const timeEl = document.getElementById('current-time');
+        if (timeEl) timeEl.textContent = now.toLocaleString('zh-CN');
+    }
+}
+
+// ===== 获取位置并更新 =====
+async function getLocationAndUpdate() {
+    const locationEl = document.getElementById('current-location');
+    const longitudeInput = document.getElementById('longitude');
+    
+    if (!navigator.geolocation) {
+        if (locationEl) locationEl.textContent = '浏览器不支持定位';
+        return;
+    }
+    
+    if (locationEl) locationEl.textContent = '定位中...';
+    
+    try {
+        const position = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: true,
+                timeout: 10000
+            });
+        });
+        
+        currentLongitude = position.coords.longitude.toFixed(2);
+        const latitude = position.coords.latitude.toFixed(2);
+        
+        if (locationEl) locationEl.textContent = `经度: ${currentLongitude}° 纬度: ${latitude}°`;
+        
+        // 更新经度输入框
+        if (longitudeInput) {
+            longitudeInput.value = currentLongitude;
+        }
+        
+        console.log('位置获取成功:', currentLongitude, latitude);
+    } catch (error) {
+        console.error('获取位置失败:', error);
+        if (locationEl) locationEl.textContent = '定位失败，使用默认经度';
+    }
+}
+
+// ===== 更新默认日期为当前日期 =====
+function updateDefaultDateToNow() {
+    const now = new Date();
+    const yearSelect = document.getElementById('year-select');
+    const monthSelect = document.getElementById('month-select');
+    const daySelect = document.getElementById('day-select');
+    
+    if (yearSelect) yearSelect.value = now.getFullYear();
+    if (monthSelect) {
+        updateMonths();
+        monthSelect.value = now.getMonth() + 1;
+    }
+    if (daySelect) {
+        updateDays();
+        daySelect.value = now.getDate();
+    }
+}
 
 // ===== 初始化默认日期 =====
 function initDefaultDate() {
@@ -226,6 +334,9 @@ function displayResult(result) {
     // 隐藏旧的显示区域（如果存在）
     const oldSections = document.querySelectorAll('.result-section');
     oldSections.forEach(section => section.style.display = 'none');
+    
+    // 显示大运小运流年
+    displayDayunLiunian(result);
     
     resultCard.scrollIntoView({ behavior: 'smooth' });
 }
@@ -695,6 +806,7 @@ async function saveRecord(inputData, resultData) {
             dateDisplay: dateDisplay,
             solarDate: resultData.solar_date || '',
             lunarDate: resultData.lunar_date || '',
+            actualTime: resultData.solar_date || '', // 实际时间用于去重检查
             year: resultData.year || '',
             month: resultData.month || '',
             day: resultData.day || '',
@@ -707,8 +819,18 @@ async function saveRecord(inputData, resultData) {
             fullData: resultData  // 保存完整的API结果
         };
         
+        console.log('准备保存记录:', record.gender, record.actualTime, record.year, record.month, record.day, record.hour);
+        
+        // 检查是否重复
+        const beforeCount = (await db.getAllRecords()).length;
         await db.addRecord(record);
-        console.log('记录已自动保存，包含完整数据');
+        const afterCount = (await db.getAllRecords()).length;
+        
+        if (afterCount === beforeCount) {
+            console.log('去重生效：记录已更新而非新增');
+        } else {
+            console.log('新增记录，当前总数:', afterCount);
+        }
     } catch (error) {
         console.error('自动保存失败:', error);
     }
@@ -767,6 +889,209 @@ async function loadRecordFromUrl() {
         showLoading(false);
     }
 }
+
+// ===== 大运小运流年功能 =====
+
+// 显示大运小运流年
+async function displayDayunLiunian(baziResult) {
+    try {
+        // 获取性别
+        const gender = document.querySelector('#gender-group .btn-gender.active').dataset.value;
+        
+        // 获取出生信息
+        const birthYear = baziResult.solar_date ? parseInt(baziResult.solar_date.split('-')[0]) : null;
+        const birthMonth = baziResult.solar_date ? parseInt(baziResult.solar_date.split('-')[1]) : null;
+        const birthDay = baziResult.solar_date ? parseInt(baziResult.solar_date.split('-')[2]) : null;
+        
+        if (!birthYear || !birthMonth || !birthDay) {
+            console.error('无法获取出生日期信息');
+            return;
+        }
+        
+        // 调用大运小运API
+        const dayunResult = await calculateDayun(baziResult, gender, birthYear, birthMonth, birthDay);
+        
+        // 调用流年API
+        const liunianResult = await getCurrentLiunian();
+        
+        // 显示大运小运流年
+        displayDayunResult(dayunResult);
+        displayLiunianResult(liunianResult);
+        
+    } catch (error) {
+        console.error('获取大运小运流年失败:', error);
+        // 显示错误信息
+        displayDayunError();
+    }
+}
+
+// 调用大运小运API
+async function calculateDayun(baziResult, gender, birthYear, birthMonth, birthDay) {
+    const requestData = {
+        bazi_result: baziResult,
+        gender: gender,
+        birth_year: birthYear,
+        birth_month: birthMonth,
+        birth_day: birthDay,
+        birth_hour: 12, // 默认值
+        birth_minute: 0  // 默认值
+    };
+    
+    const response = await fetch('http://localhost:5000/api/dayun', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestData)
+    });
+    
+    if (!response.ok) throw new Error('大运计算失败');
+    
+    return await response.json();
+}
+
+// 调用流年API
+async function getCurrentLiunian() {
+    const response = await fetch('http://localhost:5000/api/liunian', {
+        method: 'GET'
+    });
+    
+    if (!response.ok) throw new Error('流年计算失败');
+    
+    return await response.json();
+}
+
+// 显示大运结果
+function displayDayunResult(dayunResult) {
+    const dayunSection = document.getElementById('dayun-section');
+    if (!dayunSection) return;
+    
+    // 更新标题
+    const sectionTitle = dayunSection.querySelector('.section-title');
+    if (sectionTitle) {
+        sectionTitle.textContent = '大运小运流年';
+    }
+    
+    // 清空并重新构建内容
+    const container = dayunSection.querySelector('.dayun-placeholder');
+    if (!container) return;
+    
+    let html = '';
+    
+    // 大运信息
+    if (dayunResult.dayun && dayunResult.dayun.length > 0) {
+        html += `
+            <div class="dayun-item">
+                <div class="dayun-title">大运（${dayunResult.direction}）</div>
+                <div class="dayun-content">
+                    <div>起运岁数：${dayunResult.start_age.years}岁${dayunResult.start_age.months}月</div>
+                    <div class="dayun-list">
+        `;
+        
+        // 显示前4步大运
+        dayunResult.dayun.slice(0, 4).forEach(dayun => {
+            html += `
+                <div class="dayun-detail">
+                    <span class="age-range">${dayun.start_age}-${dayun.end_age}岁</span>
+                    <span class="ganzhi">${dayun.ganzhi}</span>
+                    <span class="nayin">${dayun.nayin}</span>
+                    <span class="position ${dayun.ji_xiong === '吉' ? 'ji' : dayun.ji_xiong === '平' ? 'ping' : 'xiong'}">${dayun.position}</span>
+                </div>
+            `;
+        });
+        
+        html += `
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // 小运信息
+    if (dayunResult.xiaoyun && dayunResult.xiaoyun.length > 0) {
+        html += `
+            <div class="dayun-item">
+                <div class="dayun-title">小运</div>
+                <div class="dayun-content">
+                    <div class="xiaoyun-list">
+        `;
+        
+        // 显示前10年小运
+        dayunResult.xiaoyun.slice(0, 10).forEach(xiaoyun => {
+            html += `
+                <div class="xiaoyun-detail">
+                    <span class="age">${xiaoyun.age}岁</span>
+                    <span class="ganzhi">${xiaoyun.ganzhi}</span>
+                    <span class="nayin">${xiaoyun.nayin}</span>
+                </div>
+            `;
+        });
+        
+        html += `
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+// 显示流年结果
+function displayLiunianResult(liunianResult) {
+    const liunianSection = document.getElementById('dayun-section');
+    if (!liunianSection) return;
+    
+    const container = liunianSection.querySelector('.dayun-placeholder');
+    if (!container) return;
+    
+    let html = `
+        <div class="dayun-item">
+            <div class="dayun-title">当前流年</div>
+            <div class="dayun-content">
+                <div class="liunian-info">
+                    <div>时间：${liunianResult['当前时间']}</div>
+                    <div>农历：${liunianResult['农历']}</div>
+                    <div class="liunian-detail">
+                        <span>流年：${liunianResult['流年']['ganzhi']}（${liunianResult['流年']['nayin']}）</span>
+                        <span class="position ${liunianResult['流年']['ji_xiong'] === '吉' ? 'ji' : liunianResult['流年']['ji_xiong'] === '平' ? 'ping' : 'xiong'}">${liunianResult['流年']['position']}</span>
+                    </div>
+                    <div class="liunian-detail">
+                        <span>流月：${liunianResult['流月']['ganzhi']}（${liunianResult['流月']['nayin']}）</span>
+                    </div>
+                    <div class="liunian-detail">
+                        <span>流日：${liunianResult['流日']['ganzhi']}（${liunianResult['流日']['nayin']}）</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML += html;
+}
+
+// 显示大运错误信息
+function displayDayunError() {
+    const dayunSection = document.getElementById('dayun-section');
+    if (!dayunSection) return;
+    
+    const container = dayunSection.querySelector('.dayun-placeholder');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div class="dayun-item">
+            <div class="dayun-title">大运小运流年</div>
+            <div class="dayun-content error">
+                <div>获取大运小运流年数据失败</div>
+                <div>请确保后端服务已启动</div>
+            </div>
+        </div>
+    `;
+}
+
+// ===== 每小时自动更新位置 =====
+setInterval(async () => {
+    await getLocationAndUpdate();
+    console.log('每小时自动更新位置完成');
+}, 3600000); // 3600000毫秒 = 1小时
 
 // ===== 底部导航 =====
 document.querySelectorAll('.nav-item').forEach(item => {

@@ -609,6 +609,73 @@ input:checked + .slider:before {
     color: var(--text-muted);
 }
 
+/* 大运小运流年样式 */
+.dayun-list, .xiaoyun-list {
+    margin-top: 8px;
+    text-align: left;
+}
+
+.dayun-detail, .xiaoyun-detail {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(153, 153, 153, 0.2);
+    font-size: 11px;
+}
+
+.age-range, .age {
+    color: var(--text-muted);
+    min-width: 60px;
+}
+
+.ganzhi {
+    color: var(--primary-color);
+    font-weight: bold;
+    min-width: 40px;
+}
+
+.nayin {
+    color: var(--text-secondary);
+    min-width: 60px;
+}
+
+.position {
+    min-width: 40px;
+    font-weight: 500;
+}
+
+.position.ji { color: #4CAF50; }
+.position.ping { color: #FFC107; }
+.position.xiong { color: #F44336; }
+
+.liunian-info {
+    font-size: 12px;
+    text-align: left;
+}
+
+.liunian-detail {
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+.error {
+    color: #F44336;
+    text-align: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 400px) {
+    .dayun-placeholder {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .dayun-detail, .xiaoyun-detail {
+        font-size: 10px;
+    }
+}
+
 /* 底部功能按钮 */
 .bottom-actions {
     display: flex;
@@ -693,4 +760,33 @@ input:checked + .slider:before {
 /* 隐藏类 */
 .hidden {
     display: none !important;
+}
+
+/* 时区和位置样式 */
+#current-time, #current-location {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+}
+
+#refresh-location {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#refresh-location:hover {
+    background: var(--primary-color);
+    color: #000;
+}
+
+#timezone {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 6px 10px;
 }
