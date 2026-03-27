@@ -395,6 +395,18 @@ function displayTenGods(result) {
     if (taiyuanElement) {
         taiyuanElement.textContent = '胎';
     }
+    
+    // 命宫十神（暂时留空）
+    const minggongElement = document.getElementById('ten-god-minggong');
+    if (minggongElement) {
+        minggongElement.textContent = '命';
+    }
+    
+    // 身宫十神（暂时留空）
+    const shengongElement = document.getElementById('ten-god-shengong');
+    if (shengongElement) {
+        shengongElement.textContent = '身';
+    }
 }
 
 // 显示天干地支
@@ -465,6 +477,34 @@ function displayHeavenlyStemAndEarthlyBranch(result) {
         taiyuanStem.className = `table-cell stem-cell ${getWuxingClass(taiyuanGan)}`;
         taiyuanBranch.className = `table-cell branch-cell ${getWuxingClass(taiyuanZhi)}`;
     }
+    
+    // 命宫
+    const minggong = result.minggong || {};
+    const minggongStem = document.getElementById('stem-minggong');
+    const minggongBranch = document.getElementById('branch-minggong');
+    if (minggongStem && minggongBranch && minggong.ganzhi) {
+        const minggongGan = minggong.ganzhi.charAt(0);
+        const minggongZhi = minggong.ganzhi.charAt(1);
+        minggongStem.textContent = minggongGan;
+        minggongBranch.textContent = minggongZhi;
+        
+        minggongStem.className = `table-cell stem-cell ${getWuxingClass(minggongGan)}`;
+        minggongBranch.className = `table-cell branch-cell ${getWuxingClass(minggongZhi)}`;
+    }
+    
+    // 身宫
+    const shengong = result.shengong || {};
+    const shengongStem = document.getElementById('stem-shengong');
+    const shengongBranch = document.getElementById('branch-shengong');
+    if (shengongStem && shengongBranch && shengong.ganzhi) {
+        const shengongGan = shengong.ganzhi.charAt(0);
+        const shengongZhi = shengong.ganzhi.charAt(1);
+        shengongStem.textContent = shengongGan;
+        shengongBranch.textContent = shengongZhi;
+        
+        shengongStem.className = `table-cell stem-cell ${getWuxingClass(shengongGan)}`;
+        shengongBranch.className = `table-cell branch-cell ${getWuxingClass(shengongZhi)}`;
+    }
 }
 
 // 显示纳音行
@@ -498,6 +538,20 @@ function displayNayinRow(result) {
     const taiyuanNayin = document.getElementById('nayin-taiyuan');
     if (taiyuanNayin) {
         taiyuanNayin.textContent = taiyuan.nayin || '';
+    }
+    
+    // 命宫纳音
+    const minggong = result.minggong || {};
+    const minggongNayin = document.getElementById('nayin-minggong');
+    if (minggongNayin) {
+        minggongNayin.textContent = minggong.nayin || '';
+    }
+    
+    // 身宫纳音
+    const shengong = result.shengong || {};
+    const shengongNayin = document.getElementById('nayin-shengong');
+    if (shengongNayin) {
+        shengongNayin.textContent = shengong.nayin || '';
     }
 }
 

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>禄命排盘 - 专业细盘</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>专业细盘</h1>
+        </header>
+
+        <main class="main-content">
+            <!-- 基本信息 -->
+            <div class="card info-card" id="info-card">
+                <div class="info-row">
+                    <span class="info-label">姓名：</span>
+                    <span class="info-value" id="info-name">匿名</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">阳历：</span>
+                    <span class="info-value" id="info-solar"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">农历：</span>
+                    <span class="info-value" id="info-lunar"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">四柱：</span>
+                    <span class="info-value" id="info-bazi"></span>
+                </div>
+            </div>
+
+            <!-- 时间线选择 -->
+            <div class="card timeline-card" id="timeline-card">
+                <div class="timeline-header">
+                    <div class="timeline-title">大运时间线</div>
+                    <div class="timeline-controls">
+                        <button class="timeline-btn" id="prev-year">← 前一年</button>
+                        <span class="timeline-current" id="current-year">2026年</span>
+                        <button class="timeline-btn" id="next-year">后一年 →</button>
+                    </div>
+                </div>
+                
+                <div class="timeline-container">
+                    <div class="timeline-list" id="timeline-list">
+                        <!-- 大运周期将通过JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="timeline-info">
+                    <div class="timeline-info-item">
+                        <span class="info-label">当前大运：</span>
+                        <span class="info-value" id="current-dayun">待计算</span>
+                    </div>
+                    <div class="timeline-info-item">
+                        <span class="info-label">当前小运：</span>
+                        <span class="info-value" id="current-xiaoyun">待计算</span>
+                    </div>
+                    <div class="timeline-info-item">
+                        <span class="info-label">当前流年：</span>
+                        <span class="info-value" id="current-liunian">待计算</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 专业排盘表格 -->
+            <div class="card pai-pan-card" id="pai-pan-card">
+                <div class="section-title">专业排盘</div>
+                
+                <div class="pai-pan-table" id="pai-pan-table">
+                    <div class="table-header">
+                        <div class="table-cell header-cell">本命</div>
+                        <div class="table-cell header-cell">月</div>
+                        <div class="table-cell header-cell">日</div>
+                        <div class="table-cell header-cell">时</div>
+                        <div class="table-cell header-cell">胎元</div>
+                        <div class="table-cell header-cell">命宫</div>
+                        <div class="table-cell header-cell">身宫</div>
+                    </div>
+                    
+                    <div class="table-row ten-gods-row" id="ten-gods-row">
+                        <div class="table-cell" id="ten-god-year"></div>
+                        <div class="table-cell" id="ten-god-month"></div>
+                        <div class="table-cell" id="ten-god-day"></div>
+                        <div class="table-cell" id="ten-god-hour"></div>
+                        <div class="table-cell" id="ten-god-taiyuan"></div>
+                        <div class="table-cell" id="ten-god-minggong"></div>
+                        <div class="table-cell" id="ten-god-shengong"></div>
+                    </div>
+                    
+                    <div class="table-row heavenly-stem-row" id="heavenly-stem-row">
+                        <div class="table-cell stem-cell" id="stem-year"></div>
+                        <div class="table-cell stem-cell" id="stem-month"></div>
+                        <div class="table-cell stem-cell" id="stem-day"></div>
+                        <div class="table-cell stem-cell" id="stem-hour"></div>
+                        <div class="table-cell stem-cell" id="stem-taiyuan"></div>
+                        <div class="table-cell stem-cell" id="stem-minggong"></div>
+                        <div class="table-cell stem-cell" id="stem-shengong"></div>
+                    </div>
+                    
+                    <div class="table-row earthly-branch-row" id="earthly-branch-row">
+                        <div class="table-cell branch-cell" id="branch-year"></div>
+                        <div class="table-cell branch-cell" id="branch-month"></div>
+                        <div class="table-cell branch-cell" id="branch-day"></div>
+                        <div class="table-cell branch-cell" id="branch-hour"></div>
+                        <div class="table-cell branch-cell" id="branch-taiyuan"></div>
+                        <div class="table-cell branch-cell" id="branch-minggong"></div>
+                        <div class="table-cell branch-cell" id="branch-shengong"></div>
+                    </div>
+                    
+                    <div class="table-row nayin-row" id="nayin-row">
+                        <div class="table-cell nayin-cell" id="nayin-year"></div>
+                        <div class="table-cell nayin-cell" id="nayin-month"></div>
+                        <div class="table-cell nayin-cell" id="nayin-day"></div>
+                        <div class="table-cell nayin-cell" id="nayin-hour"></div>
+                        <div class="table-cell nayin-cell" id="nayin-taiyuan"></div>
+                        <div class="table-cell nayin-cell" id="nayin-minggong"></div>
+                        <div class="table-cell nayin-cell" id="nayin-shengong"></div>
+                    </div>
+                    
+                    <div class="table-row changsheng-row" id="changsheng-row">
+                        <div class="table-cell changsheng-cell" id="changsheng-year"></div>
+                        <div class="table-cell changsheng-cell" id="changsheng-month"></div>
+                        <div class="table-cell changsheng-cell" id="changsheng-day"></div>
+                        <div class="table-cell changsheng-cell" id="changsheng-hour"></div>
+                        <div class="table-cell changsheng-cell" id="changsheng-taiyuan"></div>
+                        <div class="table-cell changsheng-cell" id="changsheng-minggong"></div>
+                        <div class="table-cell changsheng-cell" id="changsheng-shengong"></div>
+                    </div>
+                    
+                    <div class="table-row shen-sha-row" id="shen-sha-row">
+                        <div class="table-cell shen-sha-cell" id="shen-sha-year"></div>
+                        <div class="table-cell shen-sha-cell" id="shen-sha-month"></div>
+                        <div class="table-cell shen-sha-cell" id="shen-sha-day"></div>
+                        <div class="table-cell shen-sha-cell" id="shen-sha-hour"></div>
+                        <div class="table-cell shen-sha-cell" id="shen-sha-taiyuan"></div>
+                        <div class="table-cell shen-sha-cell" id="shen-sha-minggong"></div>
+                        <div class="table-cell shen-sha-cell" id="shen-sha-shengong"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 详细分析 -->
+            <div class="card analysis-card" id="analysis-card">
+                <div class="section-title">详细分析</div>
+                
+                <div class="analysis-tabs">
+                    <button class="analysis-tab active" data-tab="wuxing">五行强弱</button>
+                    <button class="analysis-tab" data-tab="shensha">神煞列表</button>
+                    <button class="analysis-tab" data-tab="changsheng">十二长生</button>
+                    <button class="analysis-tab" data-tab="kongwang">空亡信息</button>
+                </div>
+                
+                <div class="analysis-content">
+                    <!-- 五行强弱 -->
+                    <div class="analysis-section active" id="wuxing-analysis">
+                        <div class="wuxing-grid">
+                            <div class="wuxing-item">
+                                <div class="wuxing-label">木</div>
+                                <div class="wuxing-strength" id="wuxing-mu">待计算</div>
+                                <div class="wuxing-bar">
+                                    <div class="wuxing-bar-fill" id="wuxing-mu-bar"></div>
+                                </div>
+                            </div>
+                            <div class="wuxing-item">
+                                <div class="wuxing-label">火</div>
+                                <div class="wuxing-strength" id="wuxing-huo">待计算</div>
+                                <div class="wuxing-bar">
+                                    <div class="wuxing-bar-fill" id="wuxing-huo-bar"></div>
+                                </div>
+                            </div>
+                            <div class="wuxing-item">
+                                <div class="wuxing-label">土</div>
+                                <div class="wuxing-strength" id="wuxing-tu">待计算</div>
+                                <div class="wuxing-bar">
+                                    <div class="wuxing-bar-fill" id="wuxing-tu-bar"></div>
+                                </div>
+                            </div>
+                            <div class="wuxing-item">
+                                <div class="wuxing-label">金</div>
+                                <div class="wuxing-strength" id="wuxing-jin">待计算</div>
+                                <div class="wuxing-bar">
+                                    <div class="wuxing-bar-fill" id="wuxing-jin-bar"></div>
+                                </div>
+                            </div>
+                            <div class="wuxing-item">
+                                <div class="wuxing-label">水</div>
+                                <div class="wuxing-strength" id="wuxing-shui">待计算</div>
+                                <div class="wuxing-bar">
+                                    <div class="wuxing-bar-fill" id="wuxing-shui-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 神煞列表 -->
+                    <div class="analysis-section" id="shensha-analysis">
+                        <div class="shensha-list" id="shensha-list">
+                            <div class="shensha-placeholder">神煞算法待实现</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 十二长生 -->
+                    <div class="analysis-section" id="changsheng-analysis">
+                        <div class="changsheng-grid" id="changsheng-grid">
+                            <!-- 通过JS动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 空亡信息 -->
+                    <div class="analysis-section" id="kongwang-analysis">
+                        <div class="kongwang-list" id="kongwang-list">
+                            <div class="kongwang-placeholder">空亡算法待实现</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三垣详细 -->
+            <div class="card sanyuan-card" id="sanyuan-card">
+                <div class="section-title">禄命三垣</div>
+                <div class="sanyuan-container">
+                    <div class="sanyuan-item" id="taiyuan-item">
+                        <div class="sanyuan-name">胎元</div>
+                        <div class="sanyuan-ganzhi" id="taiyuan-ganzhi"></div>
+                        <div class="sanyuan-nayin" id="taiyuan-nayin"></div>
+                        <div class="sanyuan-changsheng" id="taiyuan-changsheng"></div>
+                    </div>
+                    <div class="sanyuan-item" id="minggong-item">
+                        <div class="sanyuan-name">命宫</div>
+                        <div class="sanyuan-ganzhi" id="minggong-ganzhi"></div>
+                        <div class="sanyuan-nayin" id="minggong-nayin"></div>
+                        <div class="sanyuan-changsheng" id="minggong-changsheng"></div>
+                    </div>
+                    <div class="sanyuan-item" id="shengong-item">
+                        <div class="sanyuan-name">身宫</div>
+                        <div class="sanyuan-ganzhi" id="shengong-ganzhi"></div>
+                        <div class="sanyuan-nayin" id="shengong-nayin"></div>
+                        <div class="sanyuan-changsheng" id="shengong-changsheng"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 年纳音坐支长生 -->
+            <div class="card nayin-card" id="nayin-card">
+                <div class="section-title">年纳音坐支长生</div>
+                <div class="nayin-changsheng-grid" id="nayin-changsheng-grid">
+                    <!-- 通过JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 底部操作按钮 -->
+            <div class="bottom-actions">
+                <button class="action-btn" id="back-btn">返回</button>
+                <button class="action-btn" id="copy-btn">复制</button>
+                <button class="action-btn" id="note-btn">笔记</button>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item" data-page="paipan" onclick="window.location.href='../首页排盘/index.html'">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M12 2 C12 12, 12 12, 22 12" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M12 22 C12 12, 12 12, 2 12" stroke="currentColor" stroke-width="2" fill="none"/>
+                </svg>
+                <span class="nav-text">排盘</span>
+            </div>
+            <div class="nav-item" data-page="records" onclick="window.location.href='../records/index.html'">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <line x1="8" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="2"/>
+                    <line x1="8" y1="13" x2="14" y2="13" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span class="nav-text">记录</span>
+            </div>
+            <div class="nav-item active" data-page="professional">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M4 4 L12 8 L20 4 L20 16 L12 20 L4 16 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <line x1="12" y1="8" x2="12" y2="20" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span class="nav-text">专业</span>
+            </div>
+            <div class="nav-item" data-page="settings">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M12 2 L12 6 M12 18 L12 22 M2 12 L6 12 M18 12 L22 12" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span class="nav-text">设置</span>
+            </div>
+        </nav>
+    </div>
+
+    <script src="../common/database.js"></script>
+    <script src="../common/cloud-api.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -403,11 +403,13 @@ input:checked + .slider:before {
     padding: 15px;
     margin-bottom: 15px;
     border: 2px solid #D4AF37;
+    min-width: 700px; /* 确保7列有足够空间 */
+    overflow-x: auto; /* 如果宽度不足，允许水平滚动 */
 }
 
 .table-header {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 10px;
     margin-bottom: 15px;
 }
@@ -423,7 +425,7 @@ input:checked + .slider:before {
 
 .table-row {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 10px;
     margin-bottom: 12px;
 }
@@ -662,6 +664,17 @@ input:checked + .slider:before {
     
     .dayun-placeholder {
         grid-template-columns: 1fr;
+    }
+    
+    .pai-pan-table {
+        min-width: 600px; /* 小屏幕下稍微减小宽度 */
+    }
+}
+
+/* 中等屏幕适配 */
+@media (max-width: 768px) {
+    .pai-pan-table {
+        min-width: 600px;
     }
 }
 

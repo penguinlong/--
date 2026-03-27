@@ -14,6 +14,7 @@ algo_path = os.path.join(os.path.dirname(__file__), '..', '..', '算法')
 sys.path.insert(0, os.path.abspath(algo_path))
 
 from 八字排盘算法 import calculate_bazi
+from 流年算法 import get_current_liunian, get_liunian, get_year_months, get_month_days
 
 app = Flask(__name__)
 CORS(app)
@@ -93,6 +94,68 @@ def calculate():
     
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/liunian', methods=['GET'])
+def liunian_get():
+    """获取当前流年流月流日"""
+    try:
+        result = get_current_liunian()
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/liunian', methods=['POST'])
+def liunian_query():
+    """查询任意时间的流年流月流日"""
+    try:
+        data = request.get_json()
+        year = data.get('year')
+        month = data.get('month', 1)
+        day = data.get('day', 1)
+        
+        if not year:
+            return jsonify({'error': '缺少年份参数'}), 400
+        
+        result = get_liunian(year, month, day)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/liunian/year', methods=['POST'])
+def liunian_year():
+    """获取某年12个月的干支列表"""
+    try:
+        data = request.get_json()
+        year = data.get('year')
+        
+        if not year:
+            return jsonify({'error': '缺少年份参数'}), 400
+        
+        result = get_year_months(year)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/liunian/month', methods=['POST'])
+def liunian_month():
+    """获取某年某月所有日期的干支列表"""
+    try:
+        data = request.get_json()
+        year = data.get('year')
+        month = data.get('month')
+        
+        if not year or not month:
+            return jsonify({'error': '缺少年份或月份参数'}), 400
+        
+        result = get_month_days(year, month)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 
 if __name__ == '__main__':
     print('=' * 50)

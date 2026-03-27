@@ -193,14 +193,30 @@ function bindRecordEvents() {
 // ===== 显示记录详情 =====
 function showRecordDetail(id) {
     const record = allRecords.find(r => r.id === id);
-    if (!record) return;
+    if (!record) {
+        alert('未找到记录');
+        return;
+    }
     
-    // 跳转到排盘页面，只传递记录ID
+    // 检查是否有完整数据
+    if (!record.fullData) {
+        if (confirm('该记录没有完整的排盘数据，是否重新计算？')) {
+            // 重新计算并跳转到排盘页面
+            const params = new URLSearchParams({
+                recordId: record.id,
+                recalculate: 'true'
+            });
+            window.location.href = `../首页排盘/index.html?${params.toString()}`;
+        }
+        return;
+    }
+    
+    // 跳转到专业细盘页面，只传递记录ID
     const params = new URLSearchParams({
         recordId: record.id
     });
     
-    window.location.href = `../首页排盘/index.html?${params.toString()}`;
+    window.location.href = `../professional/index.html?${params.toString()}`;
 }
 
 // ===== 显示删除确认 =====
