@@ -228,21 +228,76 @@
                     </div>
                 </div>
 
-                <!-- 大运小运流年预留区域 -->
+                <!-- 大运小运流年区域 -->
                 <div class="dayun-section" id="dayun-section">
-                    <div class="section-title">大运小运流年（预留）</div>
-                    <div class="dayun-placeholder">
-                        <div class="dayun-item" id="dayun-placeholder">
-                            <div class="dayun-title">大运</div>
-                            <div class="dayun-content">待实现</div>
+                    <div class="section-title">大运小运流年</div>
+                    
+                    <!-- 当前流运标题区 -->
+                    <div class="current-liuyun-section">
+                        <div class="liuyun-item dayun-item">
+                            <div class="liuyun-title" id="current-dayun-title">大运<span id="current-dayun-ganzhi"></span></div>
+                            <div class="liuyun-shensha" id="current-dayun-shensha"></div>
                         </div>
-                        <div class="dayun-item" id="xiaoyun-placeholder">
-                            <div class="dayun-title">小运</div>
-                            <div class="dayun-content">待实现</div>
+                        <div class="liuyun-item xiaoyun-item">
+                            <div class="liuyun-title" id="current-xiaoyun-title">小运<span id="current-xiaoyun-ganzhi"></span></div>
+                            <div class="liuyun-shensha" id="current-xiaoyun-shensha"></div>
                         </div>
-                        <div class="dayun-item" id="liunian-placeholder">
-                            <div class="dayun-title">流年</div>
-                            <div class="dayun-content">待实现</div>
+                        <div class="liuyun-item liunian-item">
+                            <div class="liuyun-title" id="current-liunian-title">流年<span id="current-liunian-ganzhi"></span></div>
+                            <div class="liuyun-shensha" id="current-liunian-shensha"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 大运横向表格 -->
+                    <div class="dayun-table-container">
+                        <div class="dayun-subtitle">大运（<span id="dayun-direction">顺行</span>）</div>
+                        <div class="dayun-table-scroll">
+                            <table class="dayun-table" id="dayun-table">
+                                <thead>
+                                    <tr class="dayun-header-row">
+                                        <th class="dayun-label-cell">十神</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="dayun-ganzhi-row">
+                                        <td class="dayun-label-cell">大运</td>
+                                    </tr>
+                                    <tr class="dayun-nayin-row">
+                                        <td class="dayun-label-cell">纳音</td>
+                                    </tr>
+                                    <tr class="dayun-age-row">
+                                        <td class="dayun-label-cell">虚岁</td>
+                                    </tr>
+                                    <tr class="dayun-date-row">
+                                        <td class="dayun-label-cell">交运日期</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 小运横向表格 -->
+                    <div class="xiaoyun-table-container">
+                        <div class="dayun-subtitle">小运</div>
+                        <div class="xiaoyun-table-scroll">
+                            <table class="xiaoyun-table" id="xiaoyun-table">
+                                <thead>
+                                    <tr class="xiaoyun-header-row">
+                                        <th class="dayun-label-cell">十神</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="xiaoyun-ganzhi-row">
+                                        <td class="dayun-label-cell">小运</td>
+                                    </tr>
+                                    <tr class="xiaoyun-nayin-row">
+                                        <td class="dayun-label-cell">纳音</td>
+                                    </tr>
+                                    <tr class="xiaoyun-age-row">
+                                        <td class="dayun-label-cell">虚岁</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

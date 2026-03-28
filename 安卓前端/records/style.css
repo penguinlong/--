@@ -8,13 +8,13 @@
 :root {
     --primary-color: #D4AF37;
     --primary-dark: #B8962E;
-    --bg-dark: #1A1A1A;
-    --bg-card: #252525;
-    --bg-input: #2A2A2A;
-    --text-primary: #FFFFFF;
-    --text-secondary: #999999;
-    --text-muted: #666666;
-    --border-color: #333333;
+    --bg-dark: #F5F0E6;
+    --bg-card: #FFFEF9;
+    --bg-input: #FFFFFF;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-muted: #999999;
+    --border-color: rgba(212,175,55,0.3);
     --success: #4CAF50;
     --warning: #FF9800;
     --danger: #F44336;

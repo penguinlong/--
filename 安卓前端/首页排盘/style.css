@@ -8,13 +8,13 @@
 :root {
     --primary-color: #D4AF37;
     --primary-dark: #B8962E;
-    --bg-dark: #1A1A1A;
-    --bg-card: #252525;
-    --bg-input: #2A2A2A;
-    --text-primary: #FFFFFF;
-    --text-secondary: #999999;
-    --text-muted: #666666;
-    --border-color: #333333;
+    --bg-dark: #F5F0E6;
+    --bg-card: #FFFEF9;
+    --bg-input: #FFFFFF;
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-muted: #999999;
+    --border-color: rgba(212,175,55,0.3);
 }
 
 body {
@@ -368,7 +368,7 @@ input:checked + .slider:before {
 
 /* 顶部信息栏 */
 .header-info {
-    background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+    background: linear-gradient(135deg, #FFF8E7, #FFFEF9);
     border-radius: 8px;
     padding: 15px;
     margin-bottom: 15px;
@@ -488,6 +488,25 @@ input:checked + .slider:before {
     line-height: 1.3;
     max-height: 80px;
     overflow-y: auto;
+    white-space: pre-line;
+}
+
+/* 神煞信息样式 */
+.shensha-info {
+    font-size: 10px;
+    color: #666;
+    max-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.liunian-shensha {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #333;
+    font-size: 11px;
+    color: #999;
 }
 
 /* 三垣部分 */
@@ -583,13 +602,52 @@ input:checked + .slider:before {
     border: 1px solid var(--border-color);
 }
 
+/* 当前流运标题区 */
+.current-liuyun-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.liuyun-item {
+    flex: 1;
+    background: var(--bg-input);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.liuyun-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.dayun-item .liuyun-title { color: #F44336; }
+.xiaoyun-item .liuyun-title { color: #4CAF50; }
+.liunian-item .liuyun-title { color: #2196F3; }
+
+.liuyun-shensha {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.liuyun-shensha .shensha-item {
+    display: inline-block;
+    margin-right: 8px;
+    margin-bottom: 2px;
+}
+
+.liuyun-shensha .shensha-good { color: #F44336; }
+.liuyun-shensha .shensha-bad { color: #333; }
+
 .dayun-placeholder {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 15px;
 }
 
-.dayun-item {
+.dayun-item-old {
     text-align: center;
     padding: 15px;
     background: rgba(153, 153, 153, 0.1);
@@ -597,7 +655,7 @@ input:checked + .slider:before {
     border: 1px dashed rgba(153, 153, 153, 0.3);
 }
 
-.dayun-title {
+.dayun-title-old {
     font-size: 14px;
     font-weight: 600;
     color: var(--text-secondary);
@@ -609,45 +667,110 @@ input:checked + .slider:before {
     color: var(--text-muted);
 }
 
-/* 大运小运流年样式 */
-.dayun-list, .xiaoyun-list {
-    margin-top: 8px;
-    text-align: left;
+/* 大运小运表格容器 */
+.dayun-table-container, .xiaoyun-table-container {
+    margin-bottom: 15px;
 }
 
-.dayun-detail, .xiaoyun-detail {
-    display: flex;
-    justify-content: space-between;
-    padding: 5px 0;
-    border-bottom: 1px solid rgba(153, 153, 153, 0.2);
+.dayun-subtitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* 横向滚动表格 */
+.dayun-table-scroll, .xiaoyun-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dayun-table, .xiaoyun-table {
+    border-collapse: collapse;
+    min-width: 100%;
+}
+
+.dayun-table th, .dayun-table td,
+.xiaoyun-table th, .xiaoyun-table td {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 12px;
+    min-width: 60px;
+}
+
+.dayun-label-cell {
+    background: rgba(212, 175, 55, 0.1);
+    color: var(--primary-color);
+    font-weight: 600;
+    min-width: 50px !important;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+.dayun-table th:first-child, .dayun-table td:first-child,
+.xiaoyun-table th:first-child, .xiaoyun-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+.dayun-header-row th {
+    background: rgba(212, 175, 55, 0.2);
+    color: var(--primary-color);
+}
+
+.ten-god-cell {
+    color: var(--text-secondary);
     font-size: 11px;
 }
 
-.age-range, .age {
-    color: var(--text-muted);
-    min-width: 60px;
-}
-
-.ganzhi {
+.ganzhi-cell {
     color: var(--primary-color);
     font-weight: bold;
-    min-width: 40px;
+    font-size: 14px;
 }
 
-.nayin {
+.ganzhi-cell.clickable {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.ganzhi-cell.clickable:hover {
+    background-color: rgba(212, 175, 55, 0.2);
+}
+
+.ganzhi-cell.selected {
+    background-color: rgba(212, 175, 55, 0.4);
+    color: #fff;
+}
+
+.nayin-cell {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.age-cell {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.date-cell {
     color: var(--text-secondary);
-    min-width: 60px;
+    font-size: 10px;
 }
 
-.position {
-    min-width: 40px;
-    font-weight: 500;
-}
+/* 五行颜色 */
+.wuxing-mu { color: #4CAF50; }
+.wuxing-huo { color: #F44336; }
+.wuxing-tu { color: #8D6E63; }
+.wuxing-jin { color: #9E9E9E; }
+.wuxing-shui { color: #2196F3; }
 
-.position.ji { color: #4CAF50; }
-.position.ping { color: #FFC107; }
-.position.xiong { color: #F44336; }
-
+/* 旧样式保留 */
 .liunian-info {
     font-size: 12px;
     text-align: left;
@@ -789,4 +912,104 @@ input:checked + .slider:before {
     border: 1px solid var(--border-color);
     border-radius: 6px;
     padding: 6px 10px;
+}
+
+/* ===== 流年小运弹窗 ===== */
+.liuyun-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    overflow: auto;
+}
+
+.liuyun-modal.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: #000;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #000;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.liuyun-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 15px;
+}
+
+.liuyun-table {
+    border-collapse: collapse;
+    min-width: 100%;
+}
+
+.liuyun-table th, .liuyun-table td {
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 13px;
+    min-width: 60px;
+}
+
+.liuyun-label-cell {
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--primary-color);
+    font-weight: 600;
+    min-width: 50px !important;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+.liuyun-header-row th {
+    background: rgba(33, 150, 243, 0.2);
+    color: #2196F3;
+}
+
+.liuyun-year-cell {
+    color: #2196F3;
+    font-weight: bold;
+}
+
+.liuyun-liunian-cell {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.liuyun-xiaoyun-cell {
+    color: #4CAF50;
+    font-weight: bold;
+}
+
+.liuyun-nayin-cell {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.liuyun-age-cell {
+    color: var(--text-secondary);
+    font-size: 12px;
 }

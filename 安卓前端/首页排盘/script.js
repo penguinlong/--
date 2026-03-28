@@ -2,6 +2,10 @@
 let currentDateType = 'solar';
 let currentLongitude = 120; // 默认经度
 let currentTimezone = 8; // 默认时区（北京时间）
+let currentDayunResult = null; // 当前大运结果
+let currentBirthYear = null; // 当前出生年份
+let selectedDayunIndex = -1; // 当前选中的大运索引，-1表示自动选择当前大运
+let currentAge = 0; // 当前年龄，用于自动选中大运
 
 // ===== 初始化 =====
 document.addEventListener('DOMContentLoaded', async function() {
@@ -315,15 +319,15 @@ function showLoading(show) {
 }
 
 // ===== 显示结果 =====
-function displayResult(result) {
+async function displayResult(result) {
     const resultCard = document.getElementById('result-card');
     resultCard.style.display = 'block';
     
     // 显示顶部信息
     displayHeaderInfo(result);
     
-    // 显示排盘表格
-    displayPaiPanTable(result);
+    // 显示排盘表格（包含神煞）
+    await displayPaiPanTable(result);
     
     // 显示三垣
     displaySanyuan(result);
@@ -336,7 +340,7 @@ function displayResult(result) {
     oldSections.forEach(section => section.style.display = 'none');
     
     // 显示大运小运流年
-    displayDayunLiunian(result);
+    await displayDayunLiunian(result);
     
     resultCard.scrollIntoView({ behavior: 'smooth' });
 }
@@ -459,7 +463,7 @@ function displayHeaderInfo(result) {
 }
 
 // 显示排盘表格
-function displayPaiPanTable(result) {
+async function displayPaiPanTable(result) {
     // 显示十神
     displayTenGods(result);
     
@@ -469,8 +473,8 @@ function displayPaiPanTable(result) {
     // 显示纳音
     displayNayinRow(result);
     
-    // 显示神煞（预留）
-    displayShenShaRow(result);
+    // 显示神煞
+    await displayShenShaRow(result);
 }
 
 // 显示十神
@@ -666,14 +670,46 @@ function displayNayinRow(result) {
     }
 }
 
-// 显示神煞行（预留）
-function displayShenShaRow(result) {
-    // 这里可以添加神煞显示逻辑
-    // 目前先显示预留信息
-    const shenShaCells = document.querySelectorAll('.shen-sha-cell');
-    shenShaCells.forEach(cell => {
-        cell.textContent = '神煞预留';
-    });
+// 显示神煞行
+async function displayShenShaRow(result) {
+    try {
+        const shenshaResult = await calculateShenSha({
+            year_ganzhi: result.year,
+            month_ganzhi: result.month,
+            day_ganzhi: result.day,
+            hour_ganzhi: result.hour,
+            taiyuan_ganzhi: result.taiyuan?.ganzhi || '',
+            minggong_ganzhi: result.minggong?.ganzhi || '',
+            shengong_ganzhi: result.shengong?.ganzhi || '',
+            year_nayin: result.year_nayin || '',
+            dayun: '',
+            liunian: '',
+            month: 1
+        });
+        
+        const pillars = ['year', 'month', 'day', 'hour', 'taiyuan', 'minggong', 'shengong'];
+        const shenshaByColumn = shenshaResult.shensha_by_column || {};
+        
+        pillars.forEach((pillar) => {
+            const cell = document.getElementById(`shen-sha-${pillar}`);
+            if (!cell) return;
+            
+            const shenshaList = shenshaByColumn[pillar] || [];
+            
+            if (shenshaList.length > 0) {
+                cell.textContent = shenshaList.join(', ');
+            } else {
+                cell.textContent = '无神煞';
+            }
+        });
+
+    } catch (error) {
+        console.error('显示神煞失败:', error);
+        const shenShaCells = document.querySelectorAll('.shen-sha-cell');
+        shenShaCells.forEach(cell => {
+            cell.textContent = '神煞计算失败';
+        });
+    }
 }
 
 // 显示三垣（新版本）
@@ -911,11 +947,74 @@ async function displayDayunLiunian(baziResult) {
         // 调用大运小运API
         const dayunResult = await calculateDayun(baziResult, gender, birthYear, birthMonth, birthDay);
         
+        // 存储全局大运结果供弹窗使用
+        currentDayunResult = dayunResult;
+        currentBirthYear = birthYear;
+        
         // 调用流年API
         const liunianResult = await getCurrentLiunian();
         
+        // 计算当前年龄
+        const currentYear = new Date().getFullYear();
+        const currentMonth = new Date().getMonth() + 1;
+        let currentAge = currentYear - birthYear;
+        if (currentMonth < birthMonth || (currentMonth === birthMonth)) {
+            currentAge--;
+        }
+        
+        // 找到当前大运
+        let currentDayunGanZhi = '';
+        if (dayunResult.dayun && dayunResult.dayun.length > 0) {
+            for (const dayun of dayunResult.dayun) {
+                if (currentAge >= dayun.start_age && currentAge <= dayun.end_age) {
+                    currentDayunGanZhi = dayun.ganzhi;
+                    break;
+                }
+            }
+            if (!currentDayunGanZhi && dayunResult.dayun.length > 0) {
+                currentDayunGanZhi = dayunResult.dayun[0].ganzhi;
+            }
+        }
+        
+        // 获取当前小运
+        let currentXiaoyunGanZhi = '';
+        if (dayunResult.xiaoyun && dayunResult.xiaoyun.length > 0) {
+            const currentXiaoyun = dayunResult.xiaoyun.find(x => x.age === currentAge);
+            if (currentXiaoyun) {
+                currentXiaoyunGanZhi = currentXiaoyun.ganzhi;
+            }
+            if (!currentXiaoyunGanZhi && dayunResult.xiaoyun.length > 0) {
+                currentXiaoyunGanZhi = dayunResult.xiaoyun[0].ganzhi;
+            }
+        }
+        
+        // 获取当前流年干支
+        const currentLiunianGanZhi = liunianResult['流年']?.ganzhi || '';
+        
+        // 一次性调用神煞API获取所有神煞
+        const shenshaResult = await calculateShenSha({
+            year_ganzhi: baziResult.year,
+            month_ganzhi: baziResult.month,
+            day_ganzhi: baziResult.day,
+            hour_ganzhi: baziResult.hour,
+            year_nayin: baziResult.year_nayin,
+            dayun: currentDayunGanZhi,
+            liunian: currentLiunianGanZhi,
+            month: birthMonth
+        });
+        
+        // 存储当前流运信息用于显示
+        window._currentLiuyunData = {
+            dayunGanZhi: currentDayunGanZhi,
+            xiaoyunGanZhi: currentXiaoyunGanZhi,
+            liunianGanZhi: currentLiunianGanZhi,
+            dayunShensha: shenshaResult.dayun_shensha || [],
+            liunianShensha: shenshaResult.liunian_shensha || [],
+            xiaoyunShensha: [] // 小运神煞暂用年柱神煞
+        };
+        
         // 显示大运小运流年
-        displayDayunResult(dayunResult);
+        displayDayunResult(dayunResult, currentAge);
         displayLiunianResult(liunianResult);
         
     } catch (error) {
@@ -959,80 +1058,182 @@ async function getCurrentLiunian() {
     return await response.json();
 }
 
+// 调用多年流年API
+async function getYearsLiunian(startYear, count) {
+    const response = await fetch('http://localhost:5000/api/liunian/years', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ start_year: startYear, count: count })
+    });
+    
+    if (!response.ok) throw new Error('流年计算失败');
+    
+    const data = await response.json();
+    return data.liunian || [];
+}
+
+// 调用神煞API
+async function calculateShenSha(params) {
+    const requestData = {
+        year_ganzhi: params.year_ganzhi || '',
+        month_ganzhi: params.month_ganzhi || '',
+        day_ganzhi: params.day_ganzhi || '',
+        hour_ganzhi: params.hour_ganzhi || '',
+        year_nayin: params.year_nayin || '',
+        dayun: params.dayun || '',
+        liunian: params.liunian || '',
+        month: params.month || 1
+    };
+    
+    const response = await fetch('http://localhost:5000/api/shensha', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestData)
+    });
+    
+    if (!response.ok) throw new Error('神煞计算失败');
+    
+    return await response.json();
+}
+
 // 显示大运结果
-function displayDayunResult(dayunResult) {
+function displayDayunResult(dayunResult, currentAge) {
     const dayunSection = document.getElementById('dayun-section');
     if (!dayunSection) return;
     
-    // 更新标题
-    const sectionTitle = dayunSection.querySelector('.section-title');
-    if (sectionTitle) {
-        sectionTitle.textContent = '大运小运流年';
+    const liuyunData = window._currentLiuyunData || {};
+    
+    // 更新当前流运标题区
+    document.getElementById('current-dayun-ganzhi').textContent = liuyunData.dayunGanZhi || '';
+    document.getElementById('current-xiaoyun-ganzhi').textContent = liuyunData.xiaoyunGanZhi || '';
+    document.getElementById('current-liunian-ganzhi').textContent = liuyunData.liunianGanZhi || '';
+    
+    // 显示大运神煞
+    const dayunShenshaEl = document.getElementById('current-dayun-shensha');
+    if (dayunShenshaEl) {
+        const shensha = liuyunData.dayunShensha || [];
+        dayunShenshaEl.innerHTML = shensha.length > 0 
+            ? shensha.map(s => `<span class="shensha-item">${s}</span>`).join('')
+            : '<span class="shensha-item">无</span>';
     }
     
-    // 清空并重新构建内容
-    const container = dayunSection.querySelector('.dayun-placeholder');
-    if (!container) return;
+    // 显示小运神煞 (暂用空)
+    const xiaoyunShenshaEl = document.getElementById('current-xiaoyun-shensha');
+    if (xiaoyunShenshaEl) {
+        xiaoyunShenshaEl.innerHTML = '<span class="shensha-item">无</span>';
+    }
     
-    let html = '';
+    // 显示流年神煞
+    const liunianShenshaEl = document.getElementById('current-liunian-shensha');
+    if (liunianShenshaEl) {
+        const shensha = liuyunData.liunianShensha || [];
+        liunianShenshaEl.innerHTML = shensha.length > 0 
+            ? shensha.map(s => `<span class="shensha-item">${s}</span>`).join('')
+            : '<span class="shensha-item">无</span>';
+    }
     
-    // 大运信息
-    if (dayunResult.dayun && dayunResult.dayun.length > 0) {
-        html += `
-            <div class="dayun-item">
-                <div class="dayun-title">大运（${dayunResult.direction}）</div>
-                <div class="dayun-content">
-                    <div>起运岁数：${dayunResult.start_age.years}岁${dayunResult.start_age.months}月</div>
-                    <div class="dayun-list">
-        `;
+    // 更新大运方向
+    document.getElementById('dayun-direction').textContent = dayunResult.direction || '顺行';
+    
+    // 生成大运横向表格
+    const dayunTable = document.getElementById('dayun-table');
+    if (dayunTable && dayunResult.dayun && dayunResult.dayun.length > 0) {
+        const headerRow = dayunTable.querySelector('.dayun-header-row');
+        const ganzhiRow = dayunTable.querySelector('.dayun-ganzhi-row');
+        const nayinRow = dayunTable.querySelector('.dayun-nayin-row');
+        const ageRow = dayunTable.querySelector('.dayun-age-row');
+        const dateRow = dayunTable.querySelector('.dayun-date-row');
         
-        // 显示前4步大运
-        dayunResult.dayun.slice(0, 4).forEach(dayun => {
-            html += `
-                <div class="dayun-detail">
-                    <span class="age-range">${dayun.start_age}-${dayun.end_age}岁</span>
-                    <span class="ganzhi">${dayun.ganzhi}</span>
-                    <span class="nayin">${dayun.nayin}</span>
-                    <span class="position ${dayun.ji_xiong === '吉' ? 'ji' : dayun.ji_xiong === '平' ? 'ping' : 'xiong'}">${dayun.position}</span>
-                </div>
-            `;
+        // 清空现有列（保留第一列标签）
+        while (headerRow.children.length > 1) headerRow.removeChild(headerRow.lastChild);
+        while (ganzhiRow.children.length > 1) ganzhiRow.removeChild(ganzhiRow.lastChild);
+        while (nayinRow.children.length > 1) nayinRow.removeChild(nayinRow.lastChild);
+        while (ageRow.children.length > 1) ageRow.removeChild(ageRow.lastChild);
+        while (dateRow.children.length > 1) dateRow.removeChild(dateRow.lastChild);
+        
+        // 添加大运数据列
+        dayunResult.dayun.forEach((dayun, index) => {
+            // 十神
+            const tenGodTh = document.createElement('th');
+            tenGodTh.textContent = dayun.ten_god || '';
+            tenGodTh.className = 'ten-god-cell';
+            headerRow.appendChild(tenGodTh);
+            
+            // 干支
+            const ganzhiTd = document.createElement('td');
+            ganzhiTd.textContent = dayun.ganzhi;
+            ganzhiTd.className = 'ganzhi-cell clickable';
+            ganzhiTd.dataset.index = index;
+            ganzhiTd.addEventListener('click', () => showLiuyunInXiaoyunArea(index));
+            ganzhiRow.appendChild(ganzhiTd);
+            
+            // 纳音
+            const nayinTd = document.createElement('td');
+            nayinTd.textContent = dayun.nayin || '';
+            nayinTd.className = 'nayin-cell';
+            nayinRow.appendChild(nayinTd);
+            
+            // 虚岁
+            const ageTd = document.createElement('td');
+            ageTd.textContent = `${dayun.start_age}岁`;
+            ageTd.className = 'age-cell';
+            ageRow.appendChild(ageTd);
+            
+            // 交运日期
+            const dateTd = document.createElement('td');
+            dateTd.textContent = dayun.start_date || '';
+            dateTd.className = 'date-cell';
+            dateRow.appendChild(dateTd);
         });
-        
-        html += `
-                    </div>
-                </div>
-            </div>
-        `;
     }
     
-    // 小运信息
-    if (dayunResult.xiaoyun && dayunResult.xiaoyun.length > 0) {
-        html += `
-            <div class="dayun-item">
-                <div class="dayun-title">小运</div>
-                <div class="dayun-content">
-                    <div class="xiaoyun-list">
-        `;
+    // 生成小运横向表格
+    const xiaoyunTable = document.getElementById('xiaoyun-table');
+    if (xiaoyunTable && dayunResult.xiaoyun && dayunResult.xiaoyun.length > 0) {
+        const headerRow = xiaoyunTable.querySelector('.xiaoyun-header-row');
+        const ganzhiRow = xiaoyunTable.querySelector('.xiaoyun-ganzhi-row');
+        const nayinRow = xiaoyunTable.querySelector('.xiaoyun-nayin-row');
+        const ageRow = xiaoyunTable.querySelector('.xiaoyun-age-row');
         
-        // 显示前10年小运
-        dayunResult.xiaoyun.slice(0, 10).forEach(xiaoyun => {
-            html += `
-                <div class="xiaoyun-detail">
-                    <span class="age">${xiaoyun.age}岁</span>
-                    <span class="ganzhi">${xiaoyun.ganzhi}</span>
-                    <span class="nayin">${xiaoyun.nayin}</span>
-                </div>
-            `;
-        });
+        // 清空现有列（保留第一列标签）
+        while (headerRow.children.length > 1) headerRow.removeChild(headerRow.lastChild);
+        while (ganzhiRow.children.length > 1) ganzhiRow.removeChild(ganzhiRow.lastChild);
+        while (nayinRow.children.length > 1) nayinRow.removeChild(nayinRow.lastChild);
+        while (ageRow.children.length > 1) ageRow.removeChild(ageRow.lastChild);
         
-        html += `
-                    </div>
-                </div>
-            </div>
-        `;
+        // 添加小运数据列 (每10年显示一列)
+        for (let i = 0; i < Math.min(120, dayunResult.xiaoyun.length); i += 10) {
+            const xiaoyun = dayunResult.xiaoyun[i];
+            
+            // 十神
+            const tenGodTh = document.createElement('th');
+            tenGodTh.textContent = xiaoyun.ten_god || '';
+            tenGodTh.className = 'ten-god-cell';
+            headerRow.appendChild(tenGodTh);
+            
+            // 干支
+            const ganzhiTd = document.createElement('td');
+            ganzhiTd.textContent = xiaoyun.ganzhi;
+            ganzhiTd.className = 'ganzhi-cell';
+            ganzhiRow.appendChild(ganzhiTd);
+            
+            // 纳音
+            const nayinTd = document.createElement('td');
+            nayinTd.textContent = xiaoyun.nayin || '';
+            nayinTd.className = 'nayin-cell';
+            nayinRow.appendChild(nayinTd);
+            
+            // 虚岁
+            const ageTd = document.createElement('td');
+            ageTd.textContent = `${xiaoyun.age}岁`;
+            ageTd.className = 'age-cell';
+            ageRow.appendChild(ageTd);
+        }
     }
     
-    container.innerHTML = html;
+    // 存储当前年龄并自动显示当前大运的流年小运
+    window._currentAge = currentAge;
+    showLiuyunInXiaoyunArea(-1);
 }
 
 // 显示流年结果
@@ -1059,6 +1260,9 @@ function displayLiunianResult(liunianResult) {
                     </div>
                     <div class="liunian-detail">
                         <span>流日：${liunianResult['流日']['ganzhi']}（${liunianResult['流日']['nayin']}）</span>
+                    </div>
+                    <div class="liunian-shensha">
+                        <span>流年神煞：${liunianResult['流年神煞'] || '无'}</span>
                     </div>
                 </div>
             </div>
@@ -1100,3 +1304,112 @@ document.querySelectorAll('.nav-item').forEach(item => {
         this.classList.add('active');
     });
 });
+
+// ===== 查找当前大运索引 =====
+function findCurrentDayunIndex(currentAge) {
+    if (!currentDayunResult || !currentDayunResult.dayun || currentDayunResult.dayun.length === 0) {
+        return 0;
+    }
+    
+    for (let i = 0; i < currentDayunResult.dayun.length; i++) {
+        const dayun = currentDayunResult.dayun[i];
+        if (currentAge >= dayun.start_age && currentAge <= dayun.end_age) {
+            return i;
+        }
+    }
+    
+    return 0; // 默认返回第一个大运
+}
+
+// ===== 显示大运对应的流年小运到小运区域 =====
+async function showLiuyunInXiaoyunArea(dayunIndex) {
+    const xiaoyunTable = document.getElementById('xiaoyun-table');
+    if (!xiaoyunTable || !currentDayunResult || !currentDayunResult.dayun) return;
+    
+    // 如果dayunIndex为-1，自动根据年龄查找当前大运
+    if (dayunIndex === -1) {
+        dayunIndex = findCurrentDayunIndex(window._currentAge || currentAge);
+    }
+    
+    const dayun = currentDayunResult.dayun[dayunIndex];
+    if (!dayun) return;
+    
+    // 更新选中状态
+    selectedDayunIndex = dayunIndex;
+    
+    // 更新大运列的高亮
+    const dayunTable = document.getElementById('dayun-table');
+    if (dayunTable) {
+        dayunTable.querySelectorAll('.ganzhi-cell').forEach((cell, idx) => {
+            if (idx === dayunIndex) {
+                cell.classList.add('selected');
+            } else {
+                cell.classList.remove('selected');
+            }
+        });
+    }
+    
+    // 计算起始年份：出生年 + 开始年龄
+    const startYear = currentBirthYear + dayun.start_age;
+    
+    // 获取10年流年数据
+    const liunianData = await getYearsLiunian(startYear, 10);
+    
+    // 获取对应的10年小运数据
+    const xiaoyunStartIndex = dayun.start_age - 1; // 小运从1岁开始，index = age - 1
+    const xiaoyunData = currentDayunResult.xiaoyun.slice(xiaoyunStartIndex, xiaoyunStartIndex + 10);
+    
+    // 更新小运表格的标题
+    const subtitleEl = document.querySelector('.xiaoyun-table-container .dayun-subtitle, .xiaoyun-table-container .xiaoyun-subtitle');
+    if (subtitleEl) {
+        subtitleEl.textContent = `小运流年 - ${dayun.ganzhi}`;
+    }
+    
+    // 获取小运表格的各行
+    const headerRow = xiaoyunTable.querySelector('.xiaoyun-header-row');
+    const ganzhiRow = xiaoyunTable.querySelector('.xiaoyun-ganzhi-row');
+    const nayinRow = xiaoyunTable.querySelector('.xiaoyun-nayin-row');
+    const ageRow = xiaoyunTable.querySelector('.xiaoyun-age-row');
+    
+    // 清空现有列（保留第一列标签）
+    while (headerRow.children.length > 1) headerRow.removeChild(headerRow.lastChild);
+    while (ganzhiRow.children.length > 1) ganzhiRow.removeChild(ganzhiRow.lastChild);
+    while (nayinRow.children.length > 1) nayinRow.removeChild(nayinRow.lastChild);
+    while (ageRow.children.length > 1) ageRow.removeChild(ageRow.lastChild);
+    
+    // 添加10列流年小运数据
+    for (let i = 0; i < 10; i++) {
+        const year = startYear + i;
+        const liunian = liunianData[i] || {};
+        const xiaoyun = xiaoyunData[i] || {};
+        
+        // 年份（十神行）
+        const tenGodTh = document.createElement('th');
+        tenGodTh.textContent = year;
+        tenGodTh.className = 'liuyun-year-cell';
+        tenGodTh.style.color = '#2196F3';
+        headerRow.appendChild(tenGodTh);
+        
+        // 流年（干支行）
+        const liunianTd = document.createElement('td');
+        liunianTd.textContent = liunian.ganzhi || '';
+        liunianTd.className = 'liuyun-liunian-cell';
+        liunianTd.style.color = 'var(--primary-color)';
+        liunianTd.style.fontWeight = 'bold';
+        ganzhiRow.appendChild(liunianTd);
+        
+        // 小运（纳音行）
+        const xiaoyunTd = document.createElement('td');
+        xiaoyunTd.textContent = xiaoyun.ganzhi || '';
+        xiaoyunTd.className = 'liuyun-xiaoyun-cell';
+        xiaoyunTd.style.color = '#4CAF50';
+        xiaoyunTd.style.fontWeight = 'bold';
+        nayinRow.appendChild(xiaoyunTd);
+        
+        // 虚岁
+        const ageTd = document.createElement('td');
+        ageTd.textContent = `${dayun.start_age + i}岁`;
+        ageTd.className = 'age-cell';
+        ageRow.appendChild(ageTd);
+    }
+}

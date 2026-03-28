@@ -13,85 +13,49 @@
         </header>
 
         <main class="main-content">
-            <!-- 基本信息 -->
+            <!-- 基本信息卡片 -->
             <div class="card info-card" id="info-card">
-                <div class="info-row">
-                    <span class="info-label">姓名：</span>
-                    <span class="info-value" id="info-name">匿名</span>
+                <div class="info-content">
+                    <div class="info-row">
+                        <span class="info-label">姓名：</span>
+                        <span class="info-value" id="info-name">匿名</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">阳历：</span>
+                        <span class="info-value" id="info-solar"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">农历：</span>
+                        <span class="info-value" id="info-lunar"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">节气：</span>
+                        <span class="info-value" id="info-solar-term"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">四柱：</span>
+                        <span class="info-value" id="info-bazi"></span>
+                    </div>
                 </div>
-                <div class="info-row">
-                    <span class="info-label">阳历：</span>
-                    <span class="info-value" id="info-solar"></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">农历：</span>
-                    <span class="info-value" id="info-lunar"></span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">四柱：</span>
-                    <span class="info-value" id="info-bazi"></span>
-                </div>
+                <button class="toggle-btn" id="dayun-liunian-btn">大运流年</button>
             </div>
 
-            <!-- 时间线选择 -->
-            <div class="card timeline-card" id="timeline-card">
-                <div class="timeline-header">
-                    <div class="timeline-title">大运时间线</div>
-                    <div class="timeline-controls">
-                        <button class="timeline-btn" id="prev-year">← 前一年</button>
-                        <span class="timeline-current" id="current-year">2026年</span>
-                        <button class="timeline-btn" id="next-year">后一年 →</button>
-                    </div>
-                </div>
-                
-                <div class="timeline-container">
-                    <div class="timeline-list" id="timeline-list">
-                        <!-- 大运周期将通过JS动态生成 -->
-                    </div>
-                </div>
-                
-                <div class="timeline-info">
-                    <div class="timeline-info-item">
-                        <span class="info-label">当前大运：</span>
-                        <span class="info-value" id="current-dayun">待计算</span>
-                    </div>
-                    <div class="timeline-info-item">
-                        <span class="info-label">当前小运：</span>
-                        <span class="info-value" id="current-xiaoyun">待计算</span>
-                    </div>
-                    <div class="timeline-info-item">
-                        <span class="info-label">当前流年：</span>
-                        <span class="info-value" id="current-liunian">待计算</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 专业排盘表格 -->
+            <!-- 四柱主体表格 -->
             <div class="card pai-pan-card" id="pai-pan-card">
-                <div class="section-title">专业排盘</div>
-                
                 <div class="pai-pan-table" id="pai-pan-table">
+                    <!-- 表头 -->
                     <div class="table-header">
-                        <div class="table-cell header-cell">本命</div>
-                        <div class="table-cell header-cell">月</div>
-                        <div class="table-cell header-cell">日</div>
-                        <div class="table-cell header-cell">时</div>
-                        <div class="table-cell header-cell">胎元</div>
-                        <div class="table-cell header-cell">命宫</div>
-                        <div class="table-cell header-cell">身宫</div>
+                        <div class="header-cell pillar-header">年柱</div>
+                        <div class="header-cell pillar-header">月柱</div>
+                        <div class="header-cell pillar-header">日柱</div>
+                        <div class="header-cell pillar-header">时柱</div>
+                        <div class="header-cell sanyuan-header" id="header-taiyuan">胎元</div>
+                        <div class="header-cell sanyuan-header" id="header-minggong">命宫</div>
+                        <div class="header-cell sanyuan-header" id="header-shengong">身宫</div>
                     </div>
                     
-                    <div class="table-row ten-gods-row" id="ten-gods-row">
-                        <div class="table-cell" id="ten-god-year"></div>
-                        <div class="table-cell" id="ten-god-month"></div>
-                        <div class="table-cell" id="ten-god-day"></div>
-                        <div class="table-cell" id="ten-god-hour"></div>
-                        <div class="table-cell" id="ten-god-taiyuan"></div>
-                        <div class="table-cell" id="ten-god-minggong"></div>
-                        <div class="table-cell" id="ten-god-shengong"></div>
-                    </div>
-                    
-                    <div class="table-row heavenly-stem-row" id="heavenly-stem-row">
+                    <!-- 天干行 -->
+                    <div class="table-row stem-row">
                         <div class="table-cell stem-cell" id="stem-year"></div>
                         <div class="table-cell stem-cell" id="stem-month"></div>
                         <div class="table-cell stem-cell" id="stem-day"></div>
@@ -101,7 +65,8 @@
                         <div class="table-cell stem-cell" id="stem-shengong"></div>
                     </div>
                     
-                    <div class="table-row earthly-branch-row" id="earthly-branch-row">
+                    <!-- 地支行 -->
+                    <div class="table-row branch-row">
                         <div class="table-cell branch-cell" id="branch-year"></div>
                         <div class="table-cell branch-cell" id="branch-month"></div>
                         <div class="table-cell branch-cell" id="branch-day"></div>
@@ -111,7 +76,30 @@
                         <div class="table-cell branch-cell" id="branch-shengong"></div>
                     </div>
                     
-                    <div class="table-row nayin-row" id="nayin-row">
+                    <!-- 十神行 -->
+                    <div class="table-row shizhi-row">
+                        <div class="table-cell shizhi-cell" id="shizhi-year"></div>
+                        <div class="table-cell shizhi-cell" id="shizhi-month"></div>
+                        <div class="table-cell shizhi-cell" id="shizhi-day"></div>
+                        <div class="table-cell shizhi-cell" id="shizhi-hour"></div>
+                        <div class="table-cell shizhi-cell" id="shizhi-taiyuan"></div>
+                        <div class="table-cell shizhi-cell" id="shizhi-minggong"></div>
+                        <div class="table-cell shizhi-cell" id="shizhi-shengong"></div>
+                    </div>
+                    
+                    <!-- 藏干行 -->
+                    <div class="table-row zanggan-row">
+                        <div class="table-cell zanggan-cell" id="zanggan-year"></div>
+                        <div class="table-cell zanggan-cell" id="zanggan-month"></div>
+                        <div class="table-cell zanggan-cell" id="zanggan-day"></div>
+                        <div class="table-cell zanggan-cell" id="zanggan-hour"></div>
+                        <div class="table-cell zanggan-cell" id="zanggan-taiyuan"></div>
+                        <div class="table-cell zanggan-cell" id="zanggan-minggong"></div>
+                        <div class="table-cell zanggan-cell" id="zanggan-shengong"></div>
+                    </div>
+                    
+                    <!-- 纳音行 -->
+                    <div class="table-row nayin-row">
                         <div class="table-cell nayin-cell" id="nayin-year"></div>
                         <div class="table-cell nayin-cell" id="nayin-month"></div>
                         <div class="table-cell nayin-cell" id="nayin-day"></div>
@@ -121,7 +109,8 @@
                         <div class="table-cell nayin-cell" id="nayin-shengong"></div>
                     </div>
                     
-                    <div class="table-row changsheng-row" id="changsheng-row">
+                    <!-- 长生行 -->
+                    <div class="table-row changsheng-row">
                         <div class="table-cell changsheng-cell" id="changsheng-year"></div>
                         <div class="table-cell changsheng-cell" id="changsheng-month"></div>
                         <div class="table-cell changsheng-cell" id="changsheng-day"></div>
@@ -131,27 +120,130 @@
                         <div class="table-cell changsheng-cell" id="changsheng-shengong"></div>
                     </div>
                     
-                    <div class="table-row shen-sha-row" id="shen-sha-row">
-                        <div class="table-cell shen-sha-cell" id="shen-sha-year"></div>
-                        <div class="table-cell shen-sha-cell" id="shen-sha-month"></div>
-                        <div class="table-cell shen-sha-cell" id="shen-sha-day"></div>
-                        <div class="table-cell shen-sha-cell" id="shen-sha-hour"></div>
-                        <div class="table-cell shen-sha-cell" id="shen-sha-taiyuan"></div>
-                        <div class="table-cell shen-sha-cell" id="shen-sha-minggong"></div>
-                        <div class="table-cell shen-sha-cell" id="shen-sha-shengong"></div>
+                    <!-- 神煞行 -->
+                    <div class="table-row shensha-row">
+                        <div class="table-cell shensha-cell" id="shensha-year"></div>
+                        <div class="table-cell shensha-cell" id="shensha-month"></div>
+                        <div class="table-cell shensha-cell" id="shensha-day"></div>
+                        <div class="table-cell shensha-cell" id="shensha-hour"></div>
+                        <div class="table-cell shensha-cell" id="shensha-taiyuan"></div>
+                        <div class="table-cell shensha-cell" id="shensha-minggong"></div>
+                        <div class="table-cell shensha-cell" id="shensha-shengong"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- 详细分析 -->
+            <!-- 三垣卡片 -->
+            <div class="card sanyuan-card" id="sanyuan-card" style="display: none;">
+                <div class="section-title">禄命三垣</div>
+                <div class="sanyuan-container">
+                    <div class="sanyuan-item" id="taiyuan-item">
+                        <div class="sanyuan-name">胎元</div>
+                        <div class="sanyuan-ganzhi" id="taiyuan-ganzhi"></div>
+                        <div class="sanyuan-nayin" id="taiyuan-nayin"></div>
+                        <div class="sanyuan-changsheng" id="taiyuan-changsheng"></div>
+                    </div>
+                    <div class="sanyuan-item" id="minggong-item">
+                        <div class="sanyuan-name">命宫</div>
+                        <div class="sanyuan-ganzhi" id="minggong-ganzhi"></div>
+                        <div class="sanyuan-nayin" id="minggong-nayin"></div>
+                        <div class="sanyuan-changsheng" id="minggong-changsheng"></div>
+                    </div>
+                    <div class="sanyuan-item" id="shengong-item">
+                        <div class="sanyuan-name">身宫</div>
+                        <div class="sanyuan-ganzhi" id="shengong-ganzhi"></div>
+                        <div class="sanyuan-nayin" id="shengong-nayin"></div>
+                        <div class="sanyuan-changsheng" id="shengong-changsheng"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 神煞按柱位显示 -->
+            <div class="card shensha-column-card" id="shensha-column-card">
+                <div class="section-title">神煞按柱</div>
+                <div class="shensha-column-grid" id="shensha-column-grid">
+                    <!-- 通过JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 大运小运卡片 -->
+            <div class="card dayun-card" id="dayun-card">
+                <div class="section-title">大运小运</div>
+                
+                <!-- 当前流运标题区 -->
+                <div class="current-liuyun-section">
+                    <div class="liuyun-item dayun-item">
+                        <div class="liuyun-title" id="current-dayun-title">大运<span id="current-dayun-ganzhi"></span></div>
+                        <div class="liuyun-shensha" id="current-dayun-shensha"></div>
+                    </div>
+                    <div class="liuyun-item xiaoyun-item">
+                        <div class="liuyun-title" id="current-xiaoyun-title">小运<span id="current-xiaoyun-ganzhi"></span></div>
+                        <div class="liuyun-shensha" id="current-xiaoyun-shensha"></div>
+                    </div>
+                    <div class="liuyun-item liunian-item">
+                        <div class="liuyun-title" id="current-liunian-title">流年<span id="current-liunian-ganzhi"></span></div>
+                        <div class="liuyun-shensha" id="current-liunian-shensha"></div>
+                    </div>
+                </div>
+                
+                <!-- 大运横向表格 -->
+                <div class="dayun-table-container">
+                    <div class="dayun-subtitle">大运（<span id="dayun-direction">顺行</span>）</div>
+                    <div class="dayun-table-scroll">
+                        <table class="dayun-table" id="dayun-table">
+                            <thead>
+                                <tr class="dayun-header-row">
+                                    <th class="dayun-label-cell">十神</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="dayun-ganzhi-row">
+                                    <td class="dayun-label-cell">大运</td>
+                                </tr>
+                                <tr class="dayun-nayin-row">
+                                    <td class="dayun-label-cell">纳音</td>
+                                </tr>
+                                <tr class="dayun-age-row">
+                                    <td class="dayun-label-cell">虚岁</td>
+                                </tr>
+                                <tr class="dayun-date-row">
+                                    <td class="dayun-label-cell">交运日期</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 小运流年表格 -->
+                <div class="xiaoyun-table-container">
+                    <div class="xiaoyun-subtitle">小运流年</div>
+                    <div class="xiaoyun-table-scroll">
+                        <table class="xiaoyun-table" id="xiaoyun-table">
+                            <tbody>
+                                <tr class="xiaoyun-liunian-row">
+                                    <td class="dayun-label-cell">流年</td>
+                                </tr>
+                                <tr class="xiaoyun-xiaoyun-row">
+                                    <td class="dayun-label-cell">小运</td>
+                                </tr>
+                                <tr class="xiaoyun-age-row">
+                                    <td class="dayun-label-cell">虚岁</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 详细分析卡片 -->
             <div class="card analysis-card" id="analysis-card">
                 <div class="section-title">详细分析</div>
                 
                 <div class="analysis-tabs">
-                    <button class="analysis-tab active" data-tab="wuxing">五行强弱</button>
-                    <button class="analysis-tab" data-tab="shensha">神煞列表</button>
-                    <button class="analysis-tab" data-tab="changsheng">十二长生</button>
-                    <button class="analysis-tab" data-tab="kongwang">空亡信息</button>
+                    <button class="analysis-tab active" data-tab="wuxing">五行</button>
+                    <button class="analysis-tab" data-tab="shensha">神煞</button>
+                    <button class="analysis-tab" data-tab="changsheng">长生</button>
+                    <button class="analysis-tab" data-tab="kongwang">空亡</button>
                 </div>
                 
                 <div class="analysis-content">
@@ -161,37 +253,22 @@
                             <div class="wuxing-item">
                                 <div class="wuxing-label">木</div>
                                 <div class="wuxing-strength" id="wuxing-mu">待计算</div>
-                                <div class="wuxing-bar">
-                                    <div class="wuxing-bar-fill" id="wuxing-mu-bar"></div>
-                                </div>
                             </div>
                             <div class="wuxing-item">
                                 <div class="wuxing-label">火</div>
                                 <div class="wuxing-strength" id="wuxing-huo">待计算</div>
-                                <div class="wuxing-bar">
-                                    <div class="wuxing-bar-fill" id="wuxing-huo-bar"></div>
-                                </div>
                             </div>
                             <div class="wuxing-item">
                                 <div class="wuxing-label">土</div>
                                 <div class="wuxing-strength" id="wuxing-tu">待计算</div>
-                                <div class="wuxing-bar">
-                                    <div class="wuxing-bar-fill" id="wuxing-tu-bar"></div>
-                                </div>
                             </div>
                             <div class="wuxing-item">
                                 <div class="wuxing-label">金</div>
                                 <div class="wuxing-strength" id="wuxing-jin">待计算</div>
-                                <div class="wuxing-bar">
-                                    <div class="wuxing-bar-fill" id="wuxing-jin-bar"></div>
-                                </div>
                             </div>
                             <div class="wuxing-item">
                                 <div class="wuxing-label">水</div>
                                 <div class="wuxing-strength" id="wuxing-shui">待计算</div>
-                                <div class="wuxing-bar">
-                                    <div class="wuxing-bar-fill" id="wuxing-shui-bar"></div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -216,39 +293,6 @@
                             <div class="kongwang-placeholder">空亡算法待实现</div>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- 三垣详细 -->
-            <div class="card sanyuan-card" id="sanyuan-card">
-                <div class="section-title">禄命三垣</div>
-                <div class="sanyuan-container">
-                    <div class="sanyuan-item" id="taiyuan-item">
-                        <div class="sanyuan-name">胎元</div>
-                        <div class="sanyuan-ganzhi" id="taiyuan-ganzhi"></div>
-                        <div class="sanyuan-nayin" id="taiyuan-nayin"></div>
-                        <div class="sanyuan-changsheng" id="taiyuan-changsheng"></div>
-                    </div>
-                    <div class="sanyuan-item" id="minggong-item">
-                        <div class="sanyuan-name">命宫</div>
-                        <div class="sanyuan-ganzhi" id="minggong-ganzhi"></div>
-                        <div class="sanyuan-nayin" id="minggong-nayin"></div>
-                        <div class="sanyuan-changsheng" id="minggong-changsheng"></div>
-                    </div>
-                    <div class="sanyuan-item" id="shengong-item">
-                        <div class="sanyuan-name">身宫</div>
-                        <div class="sanyuan-ganzhi" id="shengong-ganzhi"></div>
-                        <div class="sanyuan-nayin" id="shengong-nayin"></div>
-                        <div class="sanyuan-changsheng" id="shengong-changsheng"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 年纳音坐支长生 -->
-            <div class="card nayin-card" id="nayin-card">
-                <div class="section-title">年纳音坐支长生</div>
-                <div class="nayin-changsheng-grid" id="nayin-changsheng-grid">
-                    <!-- 通过JS动态生成 -->
                 </div>
             </div>
 
@@ -284,7 +328,7 @@
                 </svg>
                 <span class="nav-text">专业</span>
             </div>
-            <div class="nav-item" data-page="settings">
+            <div class="nav-item" data-page="settings" onclick="window.location.href='../用户管理/index.html'">
                 <svg class="nav-icon" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/>
                     <path d="M12 2 L12 6 M12 18 L12 22 M2 12 L6 12 M18 12 L22 12" stroke="currentColor" stroke-width="2"/>
