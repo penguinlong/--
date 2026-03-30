@@ -722,7 +722,7 @@ function displayChangshengAnalysis(result) {
         item.innerHTML = `
             <div class="changsheng-title">年纳音坐${label}长生</div>
             <div class="changsheng-content">
-                ${result.year_nayin} ${info.nayin || ''} - ${info.position || ''} (${info.ji_xiong || ''})
+                ${info.nayin || ''} ${info.zhi || ''} ${info.position || ''} (${info.ji_xiong || ''})
             </div>
         `;
         container.appendChild(item);

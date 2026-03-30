@@ -112,6 +112,8 @@ function updateDefaultDateToNow() {
     const yearSelect = document.getElementById('year-select');
     const monthSelect = document.getElementById('month-select');
     const daySelect = document.getElementById('day-select');
+    const hourSelect = document.getElementById('hour');
+    const minuteSelect = document.getElementById('minute');
     
     if (yearSelect) yearSelect.value = now.getFullYear();
     if (monthSelect) {
@@ -121,6 +123,16 @@ function updateDefaultDateToNow() {
     if (daySelect) {
         updateDays();
         daySelect.value = now.getDate();
+    }
+    
+    if (hourSelect) {
+        hourSelect.value = now.getHours();
+    }
+    
+    if (minuteSelect) {
+        const currentMinute = now.getMinutes();
+        const roundedMinute = Math.round(currentMinute / 15) * 15;
+        minuteSelect.value = roundedMinute % 60;
     }
 }
 
@@ -700,17 +712,17 @@ function displayChangshengDetails(result) {
         
         // 月支
         if (changshengData.month_zhi) {
-            html += `<div>月支: ${changshengData.month_zhi.nayin} ${changshengData.month_zhi.position} (${changshengData.month_zhi.ji_xiong})</div>`;
+            html += `<div>月支: ${changshengData.month_zhi.nayin} ${changshengData.month_zhi.zhi} ${changshengData.month_zhi.position} (${changshengData.month_zhi.ji_xiong})</div>`;
         }
         
         // 日支
         if (changshengData.day_zhi) {
-            html += `<div>日支: ${changshengData.day_zhi.nayin} ${changshengData.day_zhi.position} (${changshengData.day_zhi.ji_xiong})</div>`;
+            html += `<div>日支: ${changshengData.day_zhi.nayin} ${changshengData.day_zhi.zhi} ${changshengData.day_zhi.position} (${changshengData.day_zhi.ji_xiong})</div>`;
         }
         
         // 时支
         if (changshengData.hour_zhi) {
-            html += `<div>时支: ${changshengData.hour_zhi.nayin} ${changshengData.hour_zhi.position} (${changshengData.hour_zhi.ji_xiong})</div>`;
+            html += `<div>时支: ${changshengData.hour_zhi.nayin} ${changshengData.hour_zhi.zhi} ${changshengData.hour_zhi.position} (${changshengData.hour_zhi.ji_xiong})</div>`;
         }
         
         nayinChangsheng.innerHTML = html;

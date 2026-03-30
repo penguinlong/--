@@ -43,15 +43,16 @@ body {
 
 /* ===== Header ===== */
 .header {
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    background: #FFFFFF;
     padding: 12px 20px;
     text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .header h1 {
     font-size: 18px;
     font-weight: 600;
-    color: #000;
+    color: #333333;
 }
 
 /* ===== Main Content ===== */
@@ -152,7 +153,7 @@ body {
     flex-direction: column;
     background: #FFF8E7;
     border-radius: 8px;
-    min-width: 700px;
+    min-width: 100%;
     overflow-x: auto;
 }
 
@@ -167,6 +168,7 @@ body {
 
 .header-cell {
     flex: 1;
+    min-width: 45px;
     text-align: center;
     font-size: 16px;
     font-weight: 600;
@@ -185,7 +187,7 @@ body {
 }
 
 .sanyuan-header {
-    min-width: 50px;
+    min-width: 60px;
     font-size: 14px;
 }
 
@@ -212,7 +214,7 @@ body {
 .table-cell {
     flex: 1;
     text-align: center;
-    min-width: 60px;
+    min-width: 45px;
     padding: 8px 5px;
     display: flex;
     flex-direction: column;
@@ -696,9 +698,9 @@ body {
 .action-btn {
     flex: 1;
     padding: 10px;
-    border: 1px solid var(--border-color);
-    background: #F5F0E6;
-    color: #333;
+    border: 1px solid var(--primary-color);
+    background: #FFFFFF;
+    color: #333333;
     font-size: 14px;
     border-radius: 8px;
     cursor: pointer;
@@ -706,7 +708,7 @@ body {
 }
 
 .action-btn:active {
-    background: var(--bg-card-hover);
+    background: rgba(212, 175, 55, 0.1);
 }
 
 /* ===== 底部导航 ===== */
@@ -764,6 +766,63 @@ body {
     
     .changsheng-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ===== 窄屏适配 - 480px ===== */
+@media (max-width: 480px) {
+    .header-cell {
+        font-size: 10px !important;
+        padding: 4px 2px !important;
+        min-width: 40px !important;
+    }
+    
+    .pillar-header {
+        min-width: 45px !important;
+    }
+    
+    .sanyuan-header {
+        min-width: 45px !important;
+        font-size: 9px !important;
+    }
+    
+    .stem-cell {
+        font-size: 14px !important;
+        padding: 3px 2px !important;
+    }
+    
+    .branch-cell {
+        font-size: 14px !important;
+        padding: 3px 2px !important;
+    }
+    
+    .shizhi-cell {
+        font-size: 9px !important;
+    }
+    
+    .zanggan-cell {
+        font-size: 8px !important;
+    }
+    
+    .nayin-cell {
+        font-size: 8px !important;
+    }
+    
+    .changsheng-cell {
+        font-size: 8px !important;
+    }
+    
+    .shensha-cell {
+        font-size: 7px !important;
+        max-height: 45px !important;
+    }
+    
+    .table-header, .table-row {
+        gap: 3px !important;
+    }
+    
+    .table-row {
+        margin-bottom: 6px !important;
     }
 }
 

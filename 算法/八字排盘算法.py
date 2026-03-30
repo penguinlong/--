@@ -549,6 +549,7 @@ class BaziCalculator:
                 "wuxing": wuxing,
                 "position": "未知",
                 "ji_xiong": "未知",
+                "zhi": zhi,
             }
 
         start_index = self.ZHI_INDEX.get(changsheng_start, 0)
@@ -563,6 +564,7 @@ class BaziCalculator:
             "wuxing": wuxing,
             "position": position,
             "ji_xiong": ji_xiong,
+            "zhi": zhi,
         }
 
     def _get_yinyang(self, gan: str) -> str:
