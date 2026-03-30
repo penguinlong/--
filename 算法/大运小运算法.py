@@ -7,7 +7,7 @@
 
 import datetime
 from typing import Dict, Any, List, Optional
-from lunar_python import Lunar, Solar, JieQi
+from lunar_python import Lunar, Solar
 
 import sys
 import os

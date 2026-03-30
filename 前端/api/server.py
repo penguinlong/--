@@ -257,93 +257,39 @@ def shensha_calculate():
 
 @app.route("/首页排盘/")
 @app.route("/首页排盘/index.html")
+@app.route("/paipan")
 def paipan_page():
     """排盘页面"""
-    print(f"请求排盘页面")
-    print(f"前端目录: {frontend_dir}")
-    print(f"文件路径: {os.path.join(frontend_dir, '首页排盘', 'index.html')}")
-    print(
-        f"文件是否存在: {os.path.exists(os.path.join(frontend_dir, '首页排盘', 'index.html'))}"
-    )
-
-    # 使用硬编码路径
-    file_path = r"C:\Users\Administrator\Desktop\禄命\安卓前端\首页排盘\index.html"
-    print(f"硬编码路径: {file_path}")
-    print(f"硬编码路径文件是否存在: {os.path.exists(file_path)}")
-
-    try:
-        with open(file_path, "rb") as f:
-            content = f.read()
-        print(f"文件大小: {len(content)} 字节")
-        print(f"文件前100字节: {content[:100]}")
-        return content, 200, {"Content-Type": "text/html; charset=utf-8"}
-    except Exception as e:
-        print(f"读取文件失败: {e}")
-        return f"Error reading file: {e}", 500
-
-
-# 添加直接访问路由
-@app.route("/paipan")
-def paipan_direct():
-    """直接访问排盘页面"""
-    file_path = r"C:\Users\Administrator\Desktop\禄命\安卓前端\首页排盘\index.html"
-    print(f"直接访问排盘页面: {file_path}")
-    print(f"文件是否存在: {os.path.exists(file_path)}")
-
+    file_path = os.path.join(frontend_dir, "首页排盘", "index.html")
     try:
         with open(file_path, "rb") as f:
             content = f.read()
         return content, 200, {"Content-Type": "text/html; charset=utf-8"}
     except Exception as e:
-        print(f"读取文件失败: {e}")
         return f"Error reading file: {e}", 500
 
 
 @app.route("/style.css")
 def style_direct():
     """直接访问样式文件"""
-    file_path = r"C:\Users\Administrator\Desktop\禄命\安卓前端\首页排盘\style.css"
-    print(f"直接访问样式文件: {file_path}")
-    print(f"文件是否存在: {os.path.exists(file_path)}")
-
+    file_path = os.path.join(frontend_dir, "首页排盘", "style.css")
     try:
         with open(file_path, "rb") as f:
             content = f.read()
         return content, 200, {"Content-Type": "text/css; charset=utf-8"}
     except Exception as e:
-        print(f"读取文件失败: {e}")
         return f"Error reading file: {e}", 500
 
 
 @app.route("/script.js")
 def script_direct():
     """直接访问脚本文件"""
-    file_path = r"C:\Users\Administrator\Desktop\禄命\安卓前端\首页排盘\script.js"
-    print(f"直接访问脚本文件: {file_path}")
-    print(f"文件是否存在: {os.path.exists(file_path)}")
-
+    file_path = os.path.join(frontend_dir, "首页排盘", "script.js")
     try:
         with open(file_path, "rb") as f:
             content = f.read()
         return content, 200, {"Content-Type": "application/javascript; charset=utf-8"}
     except Exception as e:
-        print(f"读取文件失败: {e}")
-        return f"Error reading file: {e}", 500
-
-
-@app.route("/test.html")
-def test_page():
-    """测试页面"""
-    file_path = r"C:\Users\Administrator\Desktop\禄命\test.html"
-    print(f"请求测试页面: {file_path}")
-    print(f"文件是否存在: {os.path.exists(file_path)}")
-
-    try:
-        with open(file_path, "rb") as f:
-            content = f.read()
-        return content, 200, {"Content-Type": "text/html"}
-    except Exception as e:
-        print(f"读取文件失败: {e}")
         return f"Error reading file: {e}", 500
 
 
@@ -379,20 +325,8 @@ def debug_page():
 @app.route("/<path:filename>")
 def static_files(filename):
     """其他静态文件"""
-    print(f"请求静态文件: {filename}")
-    print(f"前端目录: {frontend_dir}")
-    print(f"前端目录绝对路径: {os.path.abspath(frontend_dir)}")
-    print(f"完整路径: {os.path.join(frontend_dir, filename)}")
-    print(f"文件是否存在: {os.path.exists(os.path.join(frontend_dir, filename))}")
-
-    # 检查文件是否存在
-    if not os.path.exists(os.path.join(frontend_dir, filename)):
-        print(f"文件不存在: {filename}")
-        # 尝试使用绝对路径
-        abs_frontend_dir = os.path.abspath(frontend_dir)
-        abs_file_path = os.path.join(abs_frontend_dir, filename)
-        print(f"绝对路径: {abs_file_path}")
-        print(f"绝对路径文件是否存在: {os.path.exists(abs_file_path)}")
+    file_path = os.path.join(frontend_dir, filename)
+    if not os.path.exists(file_path):
         return f"File not found: {filename}", 404
 
     # 获取文件扩展名

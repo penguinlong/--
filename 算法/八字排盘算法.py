@@ -881,15 +881,6 @@ class BaziCalculator:
             "nian_nayin_changsheng": nian_nayin_changsheng,
         }
 
-        return {
-            "gan": shengong_gan,
-            "zhi": shengong_zhi,
-            "ganzhi": ganzhi,
-            "nayin": nayin,
-            "wuxing": wuxing,
-            "changsheng": changsheng,
-        }
-
 
 def calculate_bazi(
     year: int,

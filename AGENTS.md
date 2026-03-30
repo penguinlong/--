@@ -7,7 +7,7 @@
 
 ```
 禄命/
-├── 安卓前端/                    # Web前端目录
+├── 前端/                    # Web前端目录
 │   ├── api/
 │   │   └── server.py           # Flask API服务（排盘、大运小运、流年）
 │   ├── common/
@@ -41,7 +41,7 @@
 
 ```bash
 # 启动API服务
-cd 安卓前端/api
+cd 前端/api
 python server.py
 
 # 服务地址

@@ -63,17 +63,18 @@ class LumingDatabase {
 
     // 检查是否存在重复记录
     async checkDuplicateRecord(actualTime, gender, bazi) {
+        if (!actualTime || !gender) return null;
+        
         const allRecords = await this.getAllRecords();
         
         return allRecords.find(record => {
-            // 检查实际时间是否相同
+            if (!record.actualTime && !record.solarDate) return false;
+            
             const recordTime = record.actualTime || record.solarDate;
             if (recordTime !== actualTime) return false;
             
-            // 检查性别是否相同 - 统一使用中文格式比较
-            if (record.gender !== gender) return false;
+            if (!record.gender || record.gender !== gender) return false;
             
-            // 检查八字是否相同
             const recordBazi = `${record.year}${record.month}${record.day}${record.hour}`;
             const currentBazi = `${bazi.year}${bazi.month}${bazi.day}${bazi.hour}`;
             if (recordBazi !== currentBazi) return false;
